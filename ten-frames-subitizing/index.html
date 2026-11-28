@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Ten Frames / Subitizing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF4FF; --card:#FFFFFF; --ink:#17233F; --muted:#52607D; --border:#C9D9F2;
+  --accent:#0B7A5E; --accent-dark:#065C47; --accent-soft:#DDF5EC;
+  --dot:#E94E1B; --dot-ring:#C23A10;
+  --star:#FFB703; --star-empty:#D7E0F0;
+  --choice:#FFFFFF; --choice-border:#B9CBE8; --choice-hover:#EAF2FF;
+  --good-bg:#DDF5EC; --good-ink:#065C47;
+  --try-bg:#FFF1D6; --try-ink:#7A4A00;
+  --timer:#FFB703;
+  --shadow:0 10px 30px rgba(23,35,63,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0F1830; --card:#1B2748; --ink:#F2F6FF; --muted:#B9C6E6; --border:#33477A;
+    --accent:#2ED3A3; --accent-dark:#2ED3A3; --accent-soft:#173D36;
+    --dot:#FF7A45; --dot-ring:#FF9A6B;
+    --star:#FFC93C; --star-empty:#3A4E7F;
+    --choice:#232F55; --choice-border:#43588F; --choice-hover:#2C3A68;
+    --good-bg:#173D36; --good-ink:#7CF0CB;
+    --try-bg:#4A3508; --try-ink:#FFD88A;
+    --timer:#FFC93C;
+    --shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Nunito",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background:var(--bg); color:var(--ink);
+  min-height:100dvh;
+}
+a,button{font-family:inherit}
+.topbar{
+  max-width:920px;margin:0 auto;padding:14px 16px 0;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.home-btn{
+  display:inline-flex;align-items:center;gap:9px;
+  min-height:52px;padding:10px 20px 10px 16px;border-radius:999px;
+  background:var(--ink);color:var(--bg);text-decoration:none;
+  font-family:"Fredoka",sans-serif;font-weight:600;font-size:1.15rem;letter-spacing:.01em;
+  box-shadow:var(--shadow);border:2px solid var(--ink);
+}
+.home-btn svg{width:24px;height:24px;flex:none}
+.home-btn:focus-visible,.sound-btn:focus-visible{outline:4px solid var(--star);outline-offset:2px}
+.sound-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  min-height:52px;padding:10px 18px;border-radius:999px;cursor:pointer;
+  background:var(--card);color:var(--ink);border:2px solid var(--border);
+  font-weight:900;font-size:1rem;box-shadow:var(--shadow);
+}
+.wrap{max-width:920px;margin:0 auto;padding:10px 16px 28px}
+header.title{text-align:center;padding:6px 0 2px}
+header.title h1{
+  font-family:"Fredoka",sans-serif;font-weight:700;
+  font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:6px 0 4px;letter-spacing:.01em;
+}
+header.title p{margin:0;color:var(--muted);font-weight:800;font-size:clamp(1rem,2.6vw,1.2rem)}
+.card{
+  background:var(--card);border:2px solid var(--border);border-radius:24px;
+  box-shadow:var(--shadow);padding:clamp(16px,3vw,28px);margin-top:16px;
+}
+/* score row */
+.score-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.stars{font-size:clamp(1.5rem,4.5vw,2rem);letter-spacing:2px;line-height:1;color:var(--star)}
+.stars .empty{color:var(--star-empty)}
+.score-label{font-weight:900;color:var(--muted);font-size:1rem}
+.round-label{font-weight:900;background:var(--accent-soft);color:var(--good-ink);padding:8px 14px;border-radius:999px;font-size:1rem;border:2px solid var(--border)}
+@media (prefers-color-scheme: dark){.round-label{color:var(--accent)}}
+/* ten frame */
+.frame-wrap{position:relative}
+.ten-frame{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:0;
+  border:4px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--card);
+}
+.cell{
+  aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--border);min-height:56px;position:relative;
+}
+.dot{
+  width:68%;height:68%;border-radius:50%;
+  background:var(--dot);border:3px solid var(--dot-ring);
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);
+  transition:opacity .15s ease, transform .15s ease;
+}
+.ten-frame.hidden-dots .dot{opacity:0;transform:scale(.4)}
+.ten-frame.covered .dot{opacity:0}
+.qmark{
+  position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  font-family:"Fredoka",sans-serif;font-weight:700;font-size:clamp(3rem,10vw,5.5rem);color:var(--muted);
+  background:color-mix(in srgb, var(--card) 88%, transparent);
+}
+.frame-wrap.asking .qmark{display:flex}
+.timer-track{height:14px;background:var(--choice-hover);border-radius:999px;overflow:hidden;margin-top:12px;border:2px solid var(--border)}
+.timer-bar{height:100%;width:100%;background:var(--timer);border-radius:999px;transform-origin:left}
+.timer-bar.animate{transition:width linear}
+.message{
+  min-height:64px;display:block;text-align:center;
+  font-family:"Fredoka",sans-serif;font-weight:600;
+  font-size:clamp(1.4rem,4.5vw,2rem);line-height:1.3;margin:16px 0 6px;padding:16px 14px;border-radius:16px;
+}
+.message.good{background:var(--good-bg);color:var(--good-ink)}
+.message.try{background:var(--try-bg);color:var(--try-ink)}
+.message.plain{background:transparent}
+/* number pad */
+.numpad{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px;
+}
+.num-btn{
+  min-height:68px;border-radius:16px;border:3px solid var(--choice-border);
+  background:var(--choice);color:var(--ink);cursor:pointer;
+  font-family:"Fredoka",sans-serif;font-weight:700;font-size:clamp(1.6rem,5vw,2.2rem);
+  display:flex;align-items:center;justify-content:center;padding:8px;
+}
+.num-btn:hover:not(:disabled){background:var(--choice-hover)}
+.num-btn:focus-visible{outline:4px solid var(--star);outline-offset:2px}
+.num-btn:disabled{opacity:.38;cursor:default}
+.num-btn.wrong-pick{border-color:var(--dot);background:var(--try-bg)}
+.num-btn.correct-pick{border-color:var(--accent);background:var(--good-bg)}
+/* controls */
+.controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.big-btn{
+  min-height:64px;padding:14px 28px;border-radius:999px;border:none;cursor:pointer;
+  font-family:"Fredoka",sans-serif;font-weight:700;font-size:clamp(1.2rem,3.5vw,1.5rem);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.big-btn:focus-visible{outline:4px solid var(--star);outline-offset:2px}
+.btn-primary{background:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){.btn-primary{color:#06281E}}
+.btn-primary:hover{filter:brightness(1.07)}
+.btn-secondary{background:var(--card);color:var(--ink);border:3px solid var(--choice-border)}
+.speed-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:20px}
+.speed-row span{font-weight:900;color:var(--muted)}
+.speed-btn{
+  min-height:48px;padding:8px 18px;border-radius:999px;cursor:pointer;
+  border:3px solid var(--choice-border);background:var(--choice);color:var(--ink);font-weight:900;font-size:1rem;
+}
+.speed-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){.speed-btn[aria-pressed="true"]{color:#06281E}}
+.speed-btn:focus-visible{outline:4px solid var(--star);outline-offset:2px}
+.howto{text-align:center;color:var(--muted);font-weight:800;margin:14px auto 0;max-width:560px;line-height:1.5;font-size:1rem}
+.celebration{font-size:2.2rem;text-align:center;line-height:1.2}
+@media (max-width:560px){
+  .numpad{gap:8px}
+  .num-btn{min-height:60px;border-radius:14px}
+  .cell{min-height:48px}
+  .home-btn,.sound-btn{min-height:50px;font-size:1rem;padding:9px 16px}
+}
+@media (prefers-reduced-motion: reduce){
+  .dot{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="home-btn" href="https://scaemrfung.github.io/mr-fung-webgames/" aria-label="Home — back to Fun Playground">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.2 12 3l9 8.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 9.8V21h13V9.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 21v-6h5v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Home
+  </a>
+  <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true"><span id="soundIcon" aria-hidden="true">🔊</span> <span id="soundText">Sound On</span></button>
+</div>
+
+<div class="wrap">
+  <header class="title">
+    <h1>🔟 Ten Frames</h1>
+    <p>Look quickly! How many dots did you see?</p>
+  </header>
+
+  <main class="card" aria-label="Ten frames game">
+    <div class="score-row">
+      <div>
+        <div class="stars" id="stars" aria-label="Stars earned">☆☆☆☆☆☆☆☆☆☆</div>
+        <div class="score-label" id="scoreLabel">Stars: 0 of 10</div>
+      </div>
+      <div class="round-label" id="roundLabel">Round 1</div>
+    </div>
+
+    <div class="frame-wrap" id="frameWrap">
+      <div class="ten-frame" id="tenFrame" role="img" aria-label="Ten frame"></div>
+      <div class="qmark" aria-hidden="true">?</div>
+    </div>
+    <div class="timer-track" aria-hidden="true"><div class="timer-bar" id="timerBar" style="width:0%"></div></div>
+
+    <div class="message plain" id="message" role="status" aria-live="polite">Tap <strong>&nbsp;Start&nbsp;</strong> — watch the dots, they disappear fast!</div>
+
+    <div class="numpad" id="numpad" aria-label="How many dots? Pick a number"></div>
+
+    <div class="controls">
+      <button class="big-btn btn-primary" id="mainBtn" type="button">▶&nbsp; Start</button>
+      <button class="big-btn btn-secondary" id="againBtn" type="button" hidden>👀 See it again</button>
+    </div>
+
+    <div class="speed-row" role="group" aria-label="How long the dots flash">
+      <span>Flash:</span>
+      <button class="speed-btn" type="button" data-ms="2200" aria-pressed="false">🐢 Longer</button>
+      <button class="speed-btn" type="button" data-ms="1400" aria-pressed="true">⭐ Just right</button>
+      <button class="speed-btn" type="button" data-ms="900" aria-pressed="false">🐇 Quick!</button>
+    </div>
+
+    <p class="howto">The dots flash for a moment, then hide. Tap the number you saw — no counting needed, just use your eyes! Wrong taps never take stars away. Try again as many times as you like.</p>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var frame = document.getElementById('tenFrame');
+  var frameWrap = document.getElementById('frameWrap');
+  var message = document.getElementById('message');
+  var numpad = document.getElementById('numpad');
+  var mainBtn = document.getElementById('mainBtn');
+  var againBtn = document.getElementById('againBtn');
+  var timerBar = document.getElementById('timerBar');
+  var starsEl = document.getElementById('stars');
+  var scoreLabel = document.getElementById('scoreLabel');
+  var roundLabel = document.getElementById('roundLabel');
+  var soundBtn = document.getElementById('soundBtn');
+  var soundText = document.getElementById('soundText');
+  var soundIcon = document.getElementById('soundIcon');
+
+  var cells = [];
+  for (var i=0;i<10;i++){
+    var c = document.createElement('div');
+    c.className='cell';
+    var d = document.createElement('div');
+    d.className='dot';
+    d.style.opacity='0';
+    c.appendChild(d);
+    frame.appendChild(c);
+    cells.push(d);
+  }
+
+  var numBtns = [];
+  for (var n=1;n<=10;n++){
+    (function(num){
+      var b=document.createElement('button');
+      b.type='button'; b.className='num-btn'; b.textContent=String(num);
+      b.disabled=true;
+      b.setAttribute('aria-label',''+num);
+      b.addEventListener('click',function(){ guess(num,b); });
+      numpad.appendChild(b);
+      numBtns.push(b);
+    })(n);
+  }
+
+  var soundOn=true, flashMs=1400, current=0, lastNum=-1, stars=0, round=1, phase='idle', timerId=null, audioCtx=null;
+
+  function ensureAudio(){
+    if(!soundOn) return null;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended') audioCtx.resume();
+      return audioCtx;
+    }catch(e){ return null; }
+  }
+  function tone(freq, start, dur, type){
+    var ctx=ensureAudio(); if(!ctx) return;
+    var o=ctx.createOscillator(), g=ctx.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    var t=ctx.currentTime+start;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.22,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t+dur+0.05);
+  }
+  function playPop(){ tone(660,0,0.12,'triangle'); }
+  function playGood(){ tone(523.25,0,0.18,'sine'); tone(659.25,0.09,0.18,'sine'); tone(783.99,0.18,0.32,'sine'); }
+  function playTry(){ tone(392,0,0.16,'sine'); tone(329.63,0.1,0.22,'sine'); }
+  function playWin(){ [523.25,587.33,659.25,783.99,1046.5].forEach(function(f,i){ tone(f,i*0.11,0.3,'triangle'); }); }
+
+  soundBtn.addEventListener('click',function(){
+    soundOn=!soundOn;
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundText.textContent = soundOn ? 'Sound On' : 'Sound Off';
+    soundIcon.textContent = soundOn ? '🔊' : '🔇';
+    if(soundOn) playPop();
+  });
+
+  document.querySelectorAll('.speed-btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.speed-btn').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+      b.setAttribute('aria-pressed','true');
+      flashMs=parseInt(b.getAttribute('data-ms'),10);
+      playPop();
+    });
+  });
+
+  function renderDots(show){
+    for(var i=0;i<10;i++){
+      cells[i].style.opacity = (show && i<current) ? '1' : '0';
+    }
+    frame.setAttribute('aria-label', show ? ('Ten frame showing '+current+' dots') : 'Ten frame, dots hidden');
+  }
+  function setMessage(html, cls){
+    message.innerHTML=html;
+    message.className='message '+(cls||'plain');
+  }
+  function updateScore(){
+    var s='';
+    for(var i=0;i<10;i++) s += (i<stars ? '★' : '☆');
+    // Use spans for empty colouring: rebuild with markup
+    var html='';
+    for(var j=0;j<10;j++) html += (j<stars ? '★' : '<span class="empty">☆</span>');
+    starsEl.innerHTML=html;
+    starsEl.setAttribute('aria-label','Stars earned: '+stars+' of 10');
+    scoreLabel.textContent='Stars: '+stars+' of 10';
+    roundLabel.textContent='Round '+Math.min(round,10)+(stars>=10?' — Done!':'');
+  }
+  function setPadEnabled(on){
+    numBtns.forEach(function(b){ b.disabled=!on; });
+  }
+  function clearPadMarks(){
+    numBtns.forEach(function(b){ b.classList.remove('wrong-pick','correct-pick'); });
+  }
+
+  function flashDots(done){
+    phase='flashing';
+    frameWrap.classList.remove('asking');
+    frame.classList.remove('hidden-dots');
+    renderDots(true);
+    setPadEnabled(false);
+    againBtn.hidden=true;
+    setMessage('👀 Look! Count with your eyes…','plain');
+    // timer bar
+    timerBar.classList.remove('animate');
+    timerBar.style.width='100%';
+    // force reflow
+    void timerBar.offsetWidth;
+    timerBar.classList.add('animate');
+    timerBar.style.transitionDuration=flashMs+'ms';
+    timerBar.style.width='0%';
+    clearTimeout(timerId);
+    timerId=setTimeout(function(){
+      renderDots(false);
+      frameWrap.classList.add('asking');
+      phase='asking';
+      setMessage('How many dots did you see? 🤔','plain');
+      setPadEnabled(true);
+      if(done) done();
+    }, flashMs);
+  }
+
+  function startRound(){
+    if(stars>=10){ resetGame(); }
+    clearPadMarks();
+    var n;
+    do{ n=Math.floor(Math.random()*10)+1; }while(n===lastNum);
+    current=n; lastNum=n;
+    mainBtn.hidden=true;
+    flashDots();
+  }
+
+  function guess(num, btn){
+    if(phase!=='asking') return;
+    if(num===current){
+      phase='correct';
+      btn.classList.add('correct-pick');
+      setPadEnabled(false);
+      frameWrap.classList.remove('asking');
+      renderDots(true);
+      stars++;
+      updateScore();
+      if(stars>=10){
+        playWin();
+        setMessage('<span><span class="celebration">🎉⭐🎉</span><br>You got 10 stars! Amazing looking!</span>','good');
+        mainBtn.textContent='↺ Play again';
+      } else {
+        playGood();
+        var praise=['Yes! That\'s right! 🎉','Great looking! 🌟','You got it! 👏','Super eyes! 👀✨','Exactly right! 🎉'][Math.floor(Math.random()*5)];
+        setMessage(praise+' It was <strong>&nbsp;'+current+'&nbsp;</strong> — count the dots and see!','good');
+        mainBtn.textContent='Next ➜';
+      }
+      mainBtn.hidden=false;
+      againBtn.hidden=true;
+    } else {
+      btn.classList.add('wrong-pick');
+      btn.disabled=true;
+      playTry();
+      var msgs=['Good try! 💪 Tap another number, or see it again.','So close! 🌈 Have another go — you can do it!','Nice try! ⭐ Look in your mind… how many was it?','Good guessing! 💪 Try a different number.'];
+      setMessage(msgs[Math.floor(Math.random()*msgs.length)],'try');
+      againBtn.hidden=false;
+    }
+  }
+
+  againBtn.addEventListener('click',function(){
+    if(phase!=='asking') return;
+    clearPadMarks();
+    setPadEnabled(true);
+    flashDots(function(){ setPadEnabled(true); });
+    // flashDots disables pad during flash and re-enables after
+  });
+
+  mainBtn.addEventListener('click',function(){
+    playPop();
+    if(phase==='correct' || stars>=10){
+      round++;
+      if(stars>=10){ resetGame(); return; }
+      updateScore();
+    }
+    startRound();
+  });
+
+  function resetGame(){
+    stars=0; round=1; lastNum=-1; phase='idle';
+    updateScore();
+    mainBtn.textContent='▶  Start';
+  }
+
+  updateScore();
+  renderDots(false);
+})();
+</script>
+</body>
+</html>

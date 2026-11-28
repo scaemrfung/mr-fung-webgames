@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Daily Calendar / Weather Board</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #eaf4fb;
+        --bg-soft: #ffffff;
+        --card: #ffffff;
+        --card-alt: #fff7e0;
+        --ink: #17324a;
+        --ink-soft: #44617c;
+        --line: #c9deee;
+        --sun: #f6b73c;
+        --sun-soft: #ffedb8;
+        --sky: #2f8fd0;
+        --sky-dark: #1c6ea8;
+        --sky-soft: #dcefff;
+        --grass: #3d9e63;
+        --grass-soft: #dff3e4;
+        --berry: #e2607f;
+        --berry-soft: #ffe3ea;
+        --star-off: #cfdce6;
+        --shadow: 0 4px 0 rgba(23, 50, 74, 0.10), 0 10px 24px rgba(23, 50, 74, 0.08);
+        --radius: 20px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1c29;
+          --bg-soft: #16293c;
+          --card: #16293c;
+          --card-alt: #2b2413;
+          --ink: #eef6fd;
+          --ink-soft: #a9c4da;
+          --line: #2c4a66;
+          --sun: #ffc95e;
+          --sun-soft: #4a3a14;
+          --sky: #5db2ec;
+          --sky-dark: #8ecdf7;
+          --sky-soft: #173650;
+          --grass: #6fce92;
+          --grass-soft: #173a28;
+          --berry: #ff93ac;
+          --berry-soft: #40202c;
+          --star-off: #33506c;
+          --shadow: 0 4px 0 rgba(0, 0, 0, 0.25), 0 10px 24px rgba(0, 0, 0, 0.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Nunito", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+      }
+      button { font-family: inherit; cursor: pointer; }
+      .wrap { max-width: 1240px; margin: 0 auto; padding: 14px 16px 28px; }
+
+      /* ---------- top bar ---------- */
+      .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .home-btn {
+        display: inline-flex; align-items: center; gap: 9px;
+        min-height: 52px; padding: 10px 20px 10px 16px;
+        background: var(--sky); color: #fff; text-decoration: none;
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.2rem;
+        border-radius: 999px; box-shadow: 0 4px 0 var(--sky-dark);
+      }
+      .home-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--sky-dark); }
+      .home-btn svg { width: 26px; height: 26px; flex: none; }
+      .sound-btn {
+        display: inline-flex; align-items: center; gap: 9px;
+        min-height: 52px; padding: 10px 18px;
+        background: var(--card); color: var(--ink);
+        border: 3px solid var(--line); border-radius: 999px;
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.1rem;
+        box-shadow: var(--shadow);
+      }
+      .sound-btn svg { width: 24px; height: 24px; flex: none; }
+      .sound-btn[aria-pressed="false"] { opacity: 0.75; }
+
+      h1 {
+        font-family: "Fredoka", sans-serif; font-weight: 700;
+        font-size: clamp(1.7rem, 4.5vw, 2.6rem);
+        margin: 14px 0 4px; text-align: center; letter-spacing: 0.01em;
+      }
+      .subtitle { text-align: center; color: var(--ink-soft); font-weight: 800; font-size: clamp(0.95rem, 2.4vw, 1.1rem); margin: 0 0 12px; }
+
+      /* ---------- stars ---------- */
+      .star-bar {
+        display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+        background: var(--card); border: 3px solid var(--line); border-radius: 999px;
+        padding: 8px 18px; box-shadow: var(--shadow); margin: 0 auto 16px; max-width: 640px;
+      }
+      .star-bar .star-label { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.05rem; margin-right: 2px; }
+      .star-slot { display: inline-flex; flex-direction: column; align-items: center; gap: 0; min-width: 52px; }
+      .star-slot svg { width: 34px; height: 34px; }
+      .star-slot .star-name { font-size: 0.68rem; font-weight: 900; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
+      .star-slot .star-path { fill: var(--star-off); transition: fill 0.3s ease, transform 0.3s ease; transform-origin: center; }
+      .star-slot.earned .star-path { fill: var(--sun); }
+      .star-slot.earned svg { animation: star-pop 0.45s ease; }
+      @keyframes star-pop { 0% { transform: scale(0.4) rotate(-20deg); } 60% { transform: scale(1.3) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+      @media (prefers-reduced-motion: reduce) { .star-slot.earned svg { animation: none; } }
+
+      /* ---------- layout ---------- */
+      .board { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; align-items: start; }
+      .col { display: grid; gap: 16px; }
+      @media (max-width: 860px) { .board { grid-template-columns: 1fr; } }
+
+      .card {
+        background: var(--card); border: 3px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 18px;
+      }
+      .card h2 {
+        font-family: "Fredoka", sans-serif; font-weight: 600;
+        font-size: clamp(1.15rem, 3vw, 1.45rem); margin: 0 0 12px;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .card h2 .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+
+      /* ---------- date trio ---------- */
+      .trio { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 12px; align-items: stretch; }
+      @media (max-width: 560px) { .trio { grid-template-columns: 1fr 1fr; } .trio .today-card { grid-column: 1 / -1; order: -1; } }
+      .day-card {
+        border-radius: 16px; padding: 14px 10px; text-align: center;
+        border: 3px dashed var(--line); background: var(--bg-soft);
+        display: flex; flex-direction: column; justify-content: center; gap: 2px;
+      }
+      .day-card .when { font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+      .day-card .dow { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: clamp(1rem, 2.6vw, 1.3rem); }
+      .day-card .dnum { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1; }
+      .day-card .mon { font-weight: 800; color: var(--ink-soft); font-size: 0.95rem; }
+      .today-card {
+        border: 3px solid var(--sun); background: var(--card-alt); border-style: solid;
+        box-shadow: 0 0 0 4px var(--sun-soft);
+      }
+      .today-card .when { color: var(--berry); }
+      .today-card .dow { font-size: clamp(1.4rem, 4vw, 2rem); }
+      .today-card .dnum { font-size: clamp(3.2rem, 9vw, 4.6rem); color: var(--sky-dark); }
+      .today-card .mon { font-size: 1.1rem; color: var(--ink); }
+      .today-card .full-date { font-weight: 900; font-size: 0.95rem; margin-top: 4px; }
+
+      .hear-btn {
+        display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+        min-height: 52px; padding: 10px 20px; margin-top: 14px; width: 100%;
+        background: var(--sky); color: #fff; border: none; border-radius: 14px;
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.15rem;
+        box-shadow: 0 4px 0 var(--sky-dark);
+      }
+      .hear-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--sky-dark); }
+      .hear-btn svg { width: 22px; height: 22px; flex: none; }
+      .hear-btn.green { background: var(--grass); box-shadow: 0 4px 0 #2b7a49; }
+      .hear-btn.green:active { box-shadow: 0 1px 0 #2b7a49; }
+      @media (prefers-color-scheme: dark) { .hear-btn.green { box-shadow: 0 4px 0 #1e5c36; } }
+
+      /* ---------- week strip ---------- */
+      .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+      .week-day {
+        min-height: 62px; border-radius: 14px; border: 3px solid var(--line);
+        background: var(--bg-soft); color: var(--ink);
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: clamp(0.8rem, 2.4vw, 1.05rem);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px 2px;
+      }
+      .week-day .wd-num { font-family: "Nunito", sans-serif; font-weight: 900; font-size: 0.85em; color: var(--ink-soft); }
+      .week-day.is-today { background: var(--sun-soft); border-color: var(--sun); color: var(--ink); }
+      .week-day.is-today .wd-num { color: var(--ink); }
+      .week-day:active { transform: scale(0.96); }
+
+      /* ---------- quiz ---------- */
+      .quiz-q { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: clamp(1.2rem, 3.4vw, 1.5rem); text-align: center; margin: 2px 0 14px; }
+      .quiz-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      @media (max-width: 480px) { .quiz-opts { grid-template-columns: 1fr; } }
+      .quiz-opt {
+        min-height: 60px; padding: 12px 8px; border-radius: 14px;
+        border: 3px solid var(--sky); background: var(--sky-soft); color: var(--ink);
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: clamp(1rem, 3vw, 1.25rem);
+      }
+      .quiz-opt.right { background: var(--grass-soft); border-color: var(--grass); }
+      .quiz-opt:active { transform: scale(0.97); }
+      .feedback { text-align: center; font-weight: 900; font-size: 1.1rem; min-height: 1.5em; margin: 12px 0 0; }
+      .feedback.good { color: var(--grass); }
+      .feedback.try { color: var(--berry); }
+
+      /* ---------- counter ---------- */
+      .count-display { text-align: center; padding: 6px 0 2px; }
+      .count-num { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: clamp(4rem, 12vw, 5.6rem); line-height: 1; color: var(--sky-dark); }
+      .count-words { font-weight: 900; color: var(--ink-soft); font-size: 1.05rem; margin-top: 4px; min-height: 1.4em; }
+      .count-btns { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 12px; }
+      .minus-btn, .plus-btn {
+        min-height: 60px; border-radius: 14px; border: none;
+        font-family: "Fredoka", sans-serif; font-weight: 700;
+      }
+      .minus-btn { background: var(--berry-soft); color: var(--berry); font-size: 1.9rem; border: 3px solid var(--berry); }
+      .plus-btn { background: var(--grass); color: #fff; font-size: 1.3rem; box-shadow: 0 4px 0 #2b7a49; }
+      .plus-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2b7a49; }
+      .pockets { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 16px; }
+      .pocket { border: 3px solid var(--line); border-radius: 14px; padding: 10px 8px; text-align: center; background: var(--bg-soft); min-height: 104px; }
+      .pocket .p-label { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); margin-bottom: 8px; }
+      .pocket .p-items { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-content: flex-start; }
+      .bundle { font-family: "Fredoka", sans-serif; font-weight: 700; border-radius: 8px; padding: 3px 7px; font-size: 0.85rem; }
+      .bundle.h { background: var(--berry-soft); color: var(--berry); border: 2px solid var(--berry); }
+      .bundle.t { background: var(--sun-soft); color: #8a5d00; border: 2px solid var(--sun); }
+      @media (prefers-color-scheme: dark) { .bundle.t { color: var(--sun); } }
+      .bundle.o { background: var(--sky-soft); color: var(--sky-dark); border: 2px solid var(--sky); width: 26px; height: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+      .pocket .p-empty { color: var(--ink-soft); font-weight: 800; font-size: 0.85rem; }
+
+      /* ---------- weather ---------- */
+      .weather-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      @media (max-width: 480px) { .weather-grid { grid-template-columns: repeat(3, 1fr); } }
+      .weather-btn {
+        min-height: 96px; border-radius: 16px; border: 3px solid var(--line);
+        background: var(--bg-soft); color: var(--ink); padding: 10px 4px 8px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 0.98rem;
+      }
+      .weather-btn svg { width: 44px; height: 44px; }
+      .weather-btn.picked { border-color: var(--sun); background: var(--sun-soft); box-shadow: 0 0 0 3px var(--sun-soft); }
+      .weather-btn:active { transform: scale(0.96); }
+      .weather-say {
+        margin-top: 14px; text-align: center; font-family: "Fredoka", sans-serif; font-weight: 600;
+        font-size: clamp(1.15rem, 3.4vw, 1.45rem); min-height: 1.5em;
+      }
+      .weather-say:empty { display: none; }
+
+      /* ---------- month calendar ---------- */
+      .cal-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; }
+      .cal-head span { text-align: center; font-weight: 900; font-size: 0.8rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 0; }
+      .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+      .cal-day {
+        min-height: 46px; border-radius: 12px; border: 2px solid transparent;
+        background: var(--bg-soft); color: var(--ink);
+        font-weight: 800; font-size: clamp(0.95rem, 2.6vw, 1.1rem);
+        display: flex; align-items: center; justify-content: center; padding: 4px;
+      }
+      .cal-day.blank { background: transparent; border: none; min-height: 0; }
+      .cal-day.weekend { color: var(--ink-soft); }
+      .cal-day.is-today { background: var(--sun); color: #17324a; border-color: #d18f14; font-weight: 900; box-shadow: 0 0 0 3px var(--sun-soft); }
+      .cal-day:active { transform: scale(0.94); }
+
+      .all-done {
+        display: none; text-align: center; background: var(--grass-soft); border: 3px solid var(--grass);
+        border-radius: var(--radius); padding: 16px; margin-top: 16px;
+        font-family: "Fredoka", sans-serif; font-weight: 700; font-size: clamp(1.2rem, 3.6vw, 1.6rem); color: var(--ink);
+      }
+      .all-done.show { display: block; }
+      .foot-note { text-align: center; color: var(--ink-soft); font-weight: 700; font-size: 0.9rem; margin-top: 18px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <a class="home-btn" href="https://scaemrfung.github.io/mr-fung-webgames/" aria-label="Back to Fun Playground home">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.2 12 3l9 8.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 9.8V21h13V9.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 21v-6h5v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Home
+        </a>
+        <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Turn sound off">
+          <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:none"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span id="soundLabel">Sound On</span>
+        </button>
+      </div>
+
+      <h1>Daily Calendar &amp; Weather Board</h1>
+      <p class="subtitle">Our morning routine — let&rsquo;s do the calendar together!</p>
+
+      <div class="star-bar" role="img" aria-label="Stars earned for finishing each part of the routine">
+        <span class="star-label">Our Stars</span>
+        <span class="star-slot" id="star-date"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="star-path" d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3 1.2-6.3L2.8 9.3l6.4-.8L12 2.6Z"/></svg><span class="star-name">Date</span></span>
+        <span class="star-slot" id="star-quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="star-path" d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3 1.2-6.3L2.8 9.3l6.4-.8L12 2.6Z"/></svg><span class="star-name">Day Quiz</span></span>
+        <span class="star-slot" id="star-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="star-path" d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3 1.2-6.3L2.8 9.3l6.4-.8L12 2.6Z"/></svg><span class="star-name">Counting</span></span>
+        <span class="star-slot" id="star-weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="star-path" d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3 1.2-6.3L2.8 9.3l6.4-.8L12 2.6Z"/></svg><span class="star-name">Weather</span></span>
+      </div>
+
+      <div class="board">
+        <div class="col">
+          <!-- Today / yesterday / tomorrow -->
+          <section class="card" aria-label="Today, yesterday and tomorrow">
+            <h2><span class="dot" style="background:var(--sun)"></span>What day is it?</h2>
+            <div class="trio">
+              <div class="day-card" id="yesterdayCard">
+                <span class="when">Yesterday was</span>
+                <span class="dow"></span>
+                <span class="dnum"></span>
+                <span class="mon"></span>
+              </div>
+              <div class="day-card today-card" id="todayCard">
+                <span class="when">Today is</span>
+                <span class="dow"></span>
+                <span class="dnum"></span>
+                <span class="mon"></span>
+                <span class="full-date"></span>
+              </div>
+              <div class="day-card" id="tomorrowCard">
+                <span class="when">Tomorrow will be</span>
+                <span class="dow"></span>
+                <span class="dnum"></span>
+                <span class="mon"></span>
+              </div>
+            </div>
+            <div class="week-strip" id="weekStrip" style="margin-top:14px" aria-label="Days of the week"></div>
+            <button class="hear-btn" id="hearDateBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Hear It
+            </button>
+          </section>
+
+          <!-- Quiz -->
+          <section class="card" aria-label="Day of the week quiz">
+            <h2><span class="dot" style="background:var(--berry)"></span>Calendar Quiz</h2>
+            <p class="quiz-q" id="quizQ">What day is today?</p>
+            <div class="quiz-opts" id="quizOpts"></div>
+            <p class="feedback" id="quizFeedback" aria-live="polite"></p>
+          </section>
+
+          <!-- Month calendar -->
+          <section class="card" aria-label="This month's calendar">
+            <h2><span class="dot" style="background:var(--sky)"></span><span id="calTitle">This Month</span></h2>
+            <div class="cal-head" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+            <div class="cal-grid" id="calGrid"></div>
+          </section>
+        </div>
+
+        <div class="col">
+          <!-- Days in school counter -->
+          <section class="card" aria-label="Days in school counter">
+            <h2><span class="dot" style="background:var(--grass)"></span>Days in School</h2>
+            <div class="count-display">
+              <div class="count-num" id="countNum">0</div>
+              <div class="count-words" id="countWords">Tap &ldquo;Add a Day&rdquo; for today!</div>
+            </div>
+            <div class="pockets" aria-hidden="true">
+              <div class="pocket"><div class="p-label">Hundreds</div><div class="p-items" id="pocketH"></div></div>
+              <div class="pocket"><div class="p-label">Tens</div><div class="p-items" id="pocketT"></div></div>
+              <div class="pocket"><div class="p-label">Ones</div><div class="p-items" id="pocketO"></div></div>
+            </div>
+            <div class="count-btns">
+              <button class="minus-btn" id="minusBtn" type="button" aria-label="Take away one day">&minus;</button>
+              <button class="plus-btn" id="plusBtn" type="button">+ Add a Day</button>
+            </div>
+            <button class="hear-btn green" id="hearCountBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Count With Me
+            </button>
+          </section>
+
+          <!-- Weather pick -->
+          <section class="card" aria-label="Pick today's weather">
+            <h2><span class="dot" style="background:var(--sun)"></span>What is the weather today?</h2>
+            <div class="weather-grid" id="weatherGrid"></div>
+            <p class="weather-say" id="weatherSay" aria-live="polite"></p>
+            <button class="hear-btn" id="hearWeatherBtn" type="button" style="display:none">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Hear It
+            </button>
+          </section>
+        </div>
+      </div>
+
+      <div class="all-done" id="allDone">Great job, calendar helpers! Our morning routine is all done!</div>
+      <p class="foot-note">Look out the window, pick the weather, and count one more day of learning.</p>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        var DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
+        var tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+
+        var soundOn = true;
+        var stars = { date: false, quiz: false, count: false, weather: false };
+        var daysInSchool = 0;
+        var pickedWeather = null;
+
+        /* ---------- speech: natural voice, en-CA first, rate 0.95 ---------- */
+        var chosenVoice = null;
+        function pickVoice() {
+          if (!("speechSynthesis" in window)) return;
+          var vs = window.speechSynthesis.getVoices();
+          if (!vs.length) return;
+          function score(v) {
+            var s = 0;
+            var lang = (v.lang || "").toLowerCase().replace("_", "-");
+            var name = (v.name || "").toLowerCase();
+            if (lang === "en-ca") s += 100;
+            else if (lang.indexOf("en") === 0) s += 40;
+            if (name.indexOf("natural") >= 0) s += 30;
+            if (name.indexOf("neural") >= 0) s += 25;
+            if (name.indexOf("google") >= 0) s += 20;
+            if (name.indexOf("samantha") >= 0) s += 10;
+            if (name.indexOf("aria") >= 0) s += 10;
+            return s;
+          }
+          var sorted = vs.slice().sort(function (a, b) { return score(b) - score(a); });
+          chosenVoice = sorted[0] || null;
+        }
+        if ("speechSynthesis" in window) {
+          pickVoice();
+          window.speechSynthesis.onvoiceschanged = pickVoice;
+        }
+        function speak(text) {
+          if (!soundOn) return;
+          if (!("speechSynthesis" in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(text);
+            if (chosenVoice) u.voice = chosenVoice;
+            u.lang = (chosenVoice && chosenVoice.lang) || "en-CA";
+            u.rate = 0.95;
+            window.speechSynthesis.speak(u);
+          } catch (e) { /* speech is a bonus, never a blocker */ }
+        }
+
+        /* ---------- gentle success chime (WebAudio) ---------- */
+        var audioCtx = null;
+        function chime() {
+          if (!soundOn) return;
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var notes = [523.25, 659.25, 783.99];
+            notes.forEach(function (freq, i) {
+              var osc = audioCtx.createOscillator();
+              var gain = audioCtx.createGain();
+              osc.type = "sine";
+              osc.frequency.value = freq;
+              var t = audioCtx.currentTime + i * 0.12;
+              gain.gain.setValueAtTime(0.0001, t);
+              gain.gain.exponentialRampToValueAtTime(0.18, t + 0.03);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+              osc.connect(gain); gain.connect(audioCtx.destination);
+              osc.start(t); osc.stop(t + 0.5);
+            });
+          } catch (e) { /* silent if audio unavailable */ }
+        }
+        function softPop() {
+          if (!soundOn) return;
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.09);
+            gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.14);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.16);
+          } catch (e) { /* ignore */ }
+        }
+
+        /* ---------- stars ---------- */
+        function earnStar(key) {
+          if (stars[key]) return;
+          stars[key] = true;
+          var slot = document.getElementById("star-" + key);
+          if (slot) slot.classList.add("earned");
+          chime();
+          if (stars.date && stars.quiz && stars.count && stars.weather) {
+            document.getElementById("allDone").classList.add("show");
+            setTimeout(function () { speak("Great job, calendar helpers! Our morning routine is all done!"); }, 500);
+          }
+        }
+
+        /* ---------- sound toggle ---------- */
+        var soundBtn = document.getElementById("soundBtn");
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+          soundBtn.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
+          document.getElementById("soundLabel").textContent = soundOn ? "Sound On" : "Sound Off";
+          document.getElementById("soundIconOn").style.display = soundOn ? "" : "none";
+          document.getElementById("soundIconOff").style.display = soundOn ? "none" : "";
+          if (!soundOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+          if (soundOn) softPop();
+        });
+
+        /* ---------- date cards ---------- */
+        function fillCard(id, d) {
+          var el = document.getElementById(id);
+          el.querySelector(".dow").textContent = DAYS[d.getDay()];
+          el.querySelector(".dnum").textContent = d.getDate();
+          el.querySelector(".mon").textContent = MONTHS[d.getMonth()] + " " + d.getFullYear();
+        }
+        fillCard("yesterdayCard", yesterday);
+        fillCard("todayCard", today);
+        fillCard("tomorrowCard", tomorrow);
+        document.querySelector("#todayCard .full-date").textContent =
+          DAYS[today.getDay()] + ", " + MONTHS[today.getMonth()] + " " + today.getDate() + ", " + today.getFullYear();
+
+        /* ---------- week strip ---------- */
+        var weekStrip = document.getElementById("weekStrip");
+        var sunday = new Date(today); sunday.setDate(today.getDate() - today.getDay());
+        DAYS.forEach(function (name, i) {
+          var d = new Date(sunday); d.setDate(sunday.getDate() + i);
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "week-day" + (i === today.getDay() ? " is-today" : "");
+          b.innerHTML = "<span>" + DAYS_SHORT[i] + "</span><span class=\"wd-num\">" + d.getDate() + "</span>";
+          b.setAttribute("aria-label", name + ", " + MONTHS[d.getMonth()] + " " + d.getDate() + (i === today.getDay() ? " — today" : ""));
+          b.addEventListener("click", function () {
+            softPop();
+            speak(name + ", " + MONTHS[d.getMonth()] + " " + d.getDate() + (i === today.getDay() ? ". That is today!" : "."));
+          });
+          weekStrip.appendChild(b);
+        });
+
+        /* ---------- hear the date ---------- */
+        document.getElementById("hearDateBtn").addEventListener("click", function () {
+          speak("Today is " + DAYS[today.getDay()] + ", " + MONTHS[today.getMonth()] + " " + today.getDate() + ", " + today.getFullYear() +
+            ". Yesterday was " + DAYS[yesterday.getDay()] + ". Tomorrow will be " + DAYS[tomorrow.getDay()] + ".");
+          earnStar("date");
+        });
+
+        /* ---------- quiz ---------- */
+        var quizOpts = document.getElementById("quizOpts");
+        var quizFeedback = document.getElementById("quizFeedback");
+        var choices = [
+          { label: DAYS[yesterday.getDay()], right: false },
+          { label: DAYS[today.getDay()], right: true },
+          { label: DAYS[tomorrow.getDay()], right: false }
+        ];
+        // gentle shuffle
+        for (var i = choices.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = choices[i]; choices[i] = choices[j]; choices[j] = tmp;
+        }
+        var quizDone = false;
+        choices.forEach(function (c) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiz-opt";
+          b.textContent = c.label;
+          b.addEventListener("click", function () {
+            if (quizDone) return;
+            if (c.right) {
+              quizDone = true;
+              b.classList.add("right");
+              quizFeedback.textContent = "Yes! Today is " + DAYS[today.getDay()] + "!";
+              quizFeedback.className = "feedback good";
+              speak("Yes! Today is " + DAYS[today.getDay()] + "!");
+              earnStar("quiz");
+            } else {
+              quizFeedback.textContent = "Good try! Look at the big card and try again.";
+              quizFeedback.className = "feedback try";
+              speak("Good try! Try again.");
+              softPop();
+            }
+          });
+          quizOpts.appendChild(b);
+        });
+
+        /* ---------- month calendar ---------- */
+        document.getElementById("calTitle").textContent = MONTHS[today.getMonth()] + " " + today.getFullYear();
+        var calGrid = document.getElementById("calGrid");
+        var firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        var daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+        for (var bIdx = 0; bIdx < firstOfMonth.getDay(); bIdx++) {
+          var blank = document.createElement("span");
+          blank.className = "cal-day blank";
+          calGrid.appendChild(blank);
+        }
+        for (var dNum = 1; dNum <= daysInMonth; dNum++) {
+          (function (n) {
+            var d = new Date(today.getFullYear(), today.getMonth(), n);
+            var cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "cal-day" + (n === today.getDate() ? " is-today" : "") + ((d.getDay() === 0 || d.getDay() === 6) ? " weekend" : "");
+            cell.textContent = n;
+            cell.setAttribute("aria-label", DAYS[d.getDay()] + ", " + MONTHS[today.getMonth()] + " " + n + (n === today.getDate() ? " — today" : ""));
+            cell.addEventListener("click", function () {
+              softPop();
+              speak(DAYS[d.getDay()] + ", " + MONTHS[today.getMonth()] + " " + n + (n === today.getDate() ? ". That is today!" : "."));
+            });
+            calGrid.appendChild(cell);
+          })(dNum);
+        }
+
+        /* ---------- days in school counter ---------- */
+        var SMALL_NUMBERS = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+        var TENS_WORDS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+        function numberWords(n) {
+          if (n < 20) return SMALL_NUMBERS[n];
+          if (n < 100) {
+            var t = Math.floor(n / 10), o = n % 10;
+            return TENS_WORDS[t] + (o ? "-" + SMALL_NUMBERS[o] : "");
+          }
+          var h = Math.floor(n / 100), rest = n % 100;
+          return SMALL_NUMBERS[h] + " hundred" + (rest ? " " + numberWords(rest) : "");
+        }
+        function renderCount() {
+          document.getElementById("countNum").textContent = daysInSchool;
+          document.getElementById("countWords").textContent =
+            daysInSchool === 0 ? "Tap \u201CAdd a Day\u201D for today!"
+            : daysInSchool === 1 ? "one day of school!"
+            : numberWords(daysInSchool) + " days of school!";
+          var h = Math.floor(daysInSchool / 100);
+          var t = Math.floor((daysInSchool % 100) / 10);
+          var o = daysInSchool % 10;
+          function fillPocket(id, count, cls, label) {
+            var el = document.getElementById(id);
+            el.innerHTML = "";
+            if (count === 0) { el.innerHTML = "<span class=\"p-empty\">0</span>"; return; }
+            for (var k = 0; k < count; k++) {
+              var s = document.createElement("span");
+              s.className = "bundle " + cls;
+              s.textContent = label;
+              el.appendChild(s);
+            }
+          }
+          fillPocket("pocketH", h, "h", "100");
+          fillPocket("pocketT", t, "t", "10");
+          fillPocket("pocketO", o, "o", "1");
+        }
+        renderCount();
+        document.getElementById("plusBtn").addEventListener("click", function () {
+          if (daysInSchool < 999) daysInSchool++;
+          renderCount();
+          softPop();
+          speak(numberWords(daysInSchool) + (daysInSchool === 1 ? " day" : " days") + " in school!");
+          earnStar("count");
+        });
+        document.getElementById("minusBtn").addEventListener("click", function () {
+          if (daysInSchool > 0) daysInSchool--;
+          renderCount();
+          softPop();
+        });
+        document.getElementById("hearCountBtn").addEventListener("click", function () {
+          if (daysInSchool === 0) {
+            speak("We have not added today yet. Tap Add a Day!");
+          } else {
+            speak("We have been in school for " + numberWords(daysInSchool) + (daysInSchool === 1 ? " day" : " days") + "!");
+            earnStar("count");
+          }
+        });
+
+        /* ---------- weather pick ---------- */
+        var SUN = '<circle cx="24" cy="24" r="9" fill="#f6b73c"/><g stroke="#f6b73c" stroke-width="3.4" stroke-linecap="round"><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11 11l3.5 3.5M33.5 33.5 37 37M37 11l-3.5 3.5M14.5 33.5 11 37"/></g>';
+        var CLOUD = '<path d="M14 34a8 8 0 0 1-.9-15.9A11 11 0 0 1 34.6 15 9.5 9.5 0 0 1 35 34H14Z" fill="#9fc6e8"/>';
+        var WEATHERS = [
+          { id: "sunny", label: "Sunny", say: "sunny", svg: '<svg viewBox="0 0 48 48" aria-hidden="true">' + SUN + '</svg>' },
+          { id: "partly", label: "Partly Cloudy", say: "partly cloudy", svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(-6,-8) scale(0.72)">' + SUN + '</g><path d="M16 40a7.5 7.5 0 0 1-.8-14.9A10 10 0 0 1 34.6 22 8.8 8.8 0 0 1 35 40H16Z" fill="#9fc6e8"/></svg>' },
+          { id: "cloudy", label: "Cloudy", say: "cloudy", svg: '<svg viewBox="0 0 48 48" aria-hidden="true">' + CLOUD + '<path d="M8 40a6.5 6.5 0 0 1-.7-12.9A9 9 0 0 1 24.8 24 7.6 7.6 0 0 1 25 40H8Z" fill="#c3dcee"/></svg>' },
+          { id: "rainy", label: "Rainy", say: "rainy", svg: '<svg viewBox="0 0 48 48" aria-hidden="true">' + CLOUD + '<g stroke="#2f8fd0" stroke-width="3.2" stroke-linecap="round"><path d="M17 39l-1.6 4M25 39l-1.6 4M33 39l-1.6 4"/></g></svg>' },
+          { id: "snowy", label: "Snowy", say: "snowy", svg: '<svg viewBox="0 0 48 48" aria-hidden="true">' + CLOUD + '<g fill="#2f8fd0"><circle cx="17" cy="41" r="2.1"/><circle cx="25" cy="44" r="2.1"/><circle cx="33" cy="41" r="2.1"/></g></svg>' },
+          { id: "windy", label: "Windy", say: "windy", svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#3d9e63" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M6 19h20a5.5 5.5 0 1 0-5.4-6.5"/><path d="M4 28h26a5.5 5.5 0 1 1-5.4 6.5"/><path d="M8 37h12"/></g></svg>' },
+          { id: "stormy", label: "Stormy", say: "stormy", svg: '<svg viewBox="0 0 48 48" aria-hidden="true">' + CLOUD + '<path d="M25 33l-5 8h4.4L21 47l7.5-9.5h-4.4L27 33h-2Z" fill="#f6b73c"/></svg>' },
+          { id: "foggy", label: "Foggy", say: "foggy", svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 24a7.5 7.5 0 0 1-.8-14.9A10.5 10.5 0 0 1 32.8 12 9 9 0 0 1 33 24H13Z" fill="#b9cdd9"/><g stroke="#7d99ad" stroke-width="3.4" stroke-linecap="round"><path d="M10 32h26M14 39h20"/></g></svg>' }
+        ];
+        var weatherGrid = document.getElementById("weatherGrid");
+        var weatherSay = document.getElementById("weatherSay");
+        var hearWeatherBtn = document.getElementById("hearWeatherBtn");
+        WEATHERS.forEach(function (w) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "weather-btn";
+          b.innerHTML = w.svg + "<span>" + w.label + "</span>";
+          b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", function () {
+            pickedWeather = w;
+            var all = weatherGrid.querySelectorAll(".weather-btn");
+            for (var k = 0; k < all.length; k++) { all[k].classList.remove("picked"); all[k].setAttribute("aria-pressed", "false"); }
+            b.classList.add("picked");
+            b.setAttribute("aria-pressed", "true");
+            weatherSay.textContent = "Today it is " + w.say + ".";
+            hearWeatherBtn.style.display = "";
+            softPop();
+            speak("Today it is " + w.say + ".");
+            earnStar("weather");
+          });
+          weatherGrid.appendChild(b);
+        });
+        hearWeatherBtn.addEventListener("click", function () {
+          if (pickedWeather) speak("Today it is " + pickedWeather.say + ".");
+        });
+      })();
+    </script>
+  </body>
+</html>

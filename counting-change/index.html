@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Counting Change</title>
+    <style>
+      :root{
+        --bg:#eef7f0;
+        --panel:#ffffff;
+        --panel-2:#f4fbf5;
+        --ink:#17301f;
+        --ink-soft:#3f5a47;
+        --line:#cfe5d3;
+        --green:#178a4c;
+        --green-dark:#0f6c39;
+        --green-soft:#dcf2e2;
+        --gold:#e9a426;
+        --gold-soft:#fdf0cd;
+        --red:#d64541;
+        --red-soft:#fde3e1;
+        --sky:#dff1fb;
+        --shadow:0 6px 0 rgba(23,48,31,.10), 0 14px 28px rgba(23,48,31,.10);
+        --coin-silver:#e8edf0;
+        --coin-silver-edge:#aeb9c0;
+        --coin-gold:#f2c14e;
+        --coin-gold-edge:#c8920e;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0f1a13;
+          --panel:#1a2a1f;
+          --panel-2:#16241a;
+          --ink:#eef7f0;
+          --ink-soft:#b9d2bf;
+          --line:#33513c;
+          --green:#2fbf71;
+          --green-dark:#25a35e;
+          --green-soft:#1e3d2a;
+          --gold:#f2c14e;
+          --gold-soft:#3d3112;
+          --red:#ff7a73;
+          --red-soft:#3d2220;
+          --sky:#1c3442;
+          --shadow:0 6px 0 rgba(0,0,0,.25), 0 14px 28px rgba(0,0,0,.35);
+          --coin-silver:#d7dee3;
+          --coin-silver-edge:#8d9aa3;
+          --coin-gold:#f2c14e;
+          --coin-gold-edge:#a87a0a;
+        }
+      }
+      *{box-sizing:border-box;}
+      html,body{margin:0;padding:0;}
+      body{
+        font-family:ui-rounded, system-ui, -apple-system, Segoe UI, sans-serif;
+        background:var(--bg);
+        color:var(--ink);
+        min-height:100vh;
+        -webkit-tap-highlight-color:transparent;
+      }
+      button{font-family:inherit; cursor:pointer; min-height:44px;}
+      .wrap{max-width:980px;margin:0 auto;padding:14px 16px 28px;}
+
+      /* Top bar */
+      .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+      .home-btn{
+        display:inline-flex;align-items:center;gap:9px;
+        background:var(--green);color:#fff;text-decoration:none;
+        font-family:ui-rounded, "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;font-weight:600;font-size:1.15rem;
+        padding:12px 20px;border-radius:999px;min-height:52px;
+        box-shadow:0 4px 0 var(--green-dark);
+      }
+      .home-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--green-dark);}
+      .home-btn svg{width:24px;height:24px;flex:none;}
+      .top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+      .stars-pill{
+        display:inline-flex;align-items:center;gap:8px;
+        background:var(--panel);border:3px solid var(--line);border-radius:999px;
+        padding:8px 16px;font-weight:900;font-size:1.1rem;min-height:52px;
+      }
+      .stars-pill .star-ico{font-size:1.3rem;line-height:1;}
+      .sound-btn{
+        display:inline-flex;align-items:center;gap:8px;
+        background:var(--panel);color:var(--ink);border:3px solid var(--line);
+        border-radius:999px;padding:10px 18px;font-weight:900;font-size:1.05rem;min-height:52px;
+      }
+      .sound-btn[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);}
+
+      h1{
+        font-family:ui-rounded, "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;font-weight:700;
+        font-size:clamp(2rem,5vw,3rem);text-align:center;margin:16px 0 2px;letter-spacing:.2px;
+      }
+      .subtitle{text-align:center;color:var(--ink-soft);font-weight:800;font-size:clamp(1rem,2.4vw,1.2rem);margin:0 0 16px;}
+
+      /* Round dots */
+      .round-row{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+      .round-label{font-weight:900;color:var(--ink-soft);margin-right:4px;}
+      .dot{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;}
+      .dot.now{border-color:var(--green);background:var(--green-soft);}
+      .dot.done{border-color:var(--gold);background:var(--gold);color:#5a3d00;}
+
+      /* Scene card */
+      .scene{
+        background:var(--panel);border:3px solid var(--line);border-radius:24px;
+        box-shadow:var(--shadow);padding:20px 18px 22px;
+      }
+      .scene-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;}
+      .thing{text-align:center;}
+      .thing-emoji{font-size:clamp(4rem,12vw,6.2rem);line-height:1.05;display:block;}
+      .thing-name{font-family:ui-rounded, "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;font-weight:600;font-size:clamp(1.3rem,3vw,1.7rem);margin-top:4px;}
+      .price-tag{
+        display:inline-block;margin-top:8px;background:var(--red);color:#fff;
+        font-family:ui-rounded, "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;font-weight:700;font-size:clamp(1.5rem,4vw,2.1rem);
+        padding:6px 20px;border-radius:14px;transform:rotate(-2deg);
+        box-shadow:0 4px 0 rgba(0,0,0,.15);
+      }
+      .arrow-mid{font-size:2.2rem;color:var(--ink-soft);text-align:center;}
+      .pay-box{text-align:center;background:var(--panel-2);border:3px dashed var(--line);border-radius:20px;padding:14px 10px;}
+      .pay-label{font-weight:900;color:var(--ink-soft);font-size:1.02rem;margin-bottom:8px;}
+      .pay-name{font-family:ui-rounded, "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;font-weight:600;font-size:1.25rem;margin-top:8px;}
+      @media (max-width:560px){
+        .scene-grid{grid-template-columns:1fr;}
+        .arrow-mid{transform:rotate(90deg);font-size:1.8rem;}
+      }
+
+      /* Coins */
+      .coin{
+        border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-direction:column;
+        font-family:ui-rounded, "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;font-weight:700;position:relative;flex:none;
+        border:3px solid var(--coin-silver-edge);
+        background:radial-gradient(circle at 35% 30%, #ffffff 0%, var(--coin-silver) 55%, #c3ced4 100%);
+        color:#42525c;line-height:1;text-align:center;
+      }
+      .coin .c-val{font-size:.92em;}
+      .coin .c-name{font-size:.34em;font-weight:600;letter-spacing:.4px;text-transform:uppercase;margin-top:2px;color:#5b6d76;}
+      .coin.gold{
+        border-color:var(--coin-gold-edge);color:#6b4a00;
+        background:radial-gradient(circle at 35% 30%, #ffe9a8 0%, var(--coin-gold) 55%, #d99a16 100%);
+      }
+      .coin.gold .c-name{color:#7a5a08;}
+      .coin.toonie{
+        border:5px solid var(--coin-silver-edge);color:#6b4a00;
+        background:radial-gradient(circle, var(--coin-gold) 0 58%, #d99a16 60%, var(--coin-silver) 63% 100%);
+      }
+      .coin.toonie .c-name{color:#7a5a08;}
+      .coin.lg{width:118px;height:118px;font-size:2rem;}
+      .coin.md{width:78px;height:78px;font-size:1.35rem;}
+      .coin.sm-nickel{width:62px;height:62px;font-size:1.1rem;}
+      .coin.sm-dime{width:50px;height:50px;font-size:.95rem;}
+      .coin.sm-quarter{width:70px;height:70px;font-size:1.2rem;}
+      .coin-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:70px;}
+
+      /* Question + choices */
+      .question{
+        text-align:center;font-family:ui-rounded, "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;font-weight:600;
+        font-size:clamp(1.45rem,4vw,2rem);margin:22px 0 6px;
+      }
+      .question .hl{color:var(--green);}
+      .hint-line{text-align:center;color:var(--ink-soft);font-weight:800;min-height:1.5em;margin:0 0 10px;font-size:1.05rem;}
+      .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px;}
+      @media (max-width:680px){.choices{grid-template-columns:1fr;}}
+      .choice{
+        background:var(--panel);border:4px solid var(--line);border-radius:22px;
+        padding:16px 10px 14px;box-shadow:var(--shadow);color:var(--ink);
+        display:flex;flex-direction:column;align-items:center;gap:10px;min-height:150px;
+        transition:transform .08s ease, border-color .15s ease;
+      }
+      .choice:hover{border-color:var(--green);}
+      .choice:active{transform:scale(.98);}
+      .choice .amt{font-family:ui-rounded, "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;font-weight:700;font-size:1.9rem;}
+      .choice.correct{border-color:var(--green);background:var(--green-soft);}
+      .choice.try{border-color:var(--gold);background:var(--gold-soft);}
+      .choice:disabled{cursor:default;opacity:.92;}
+
+      .feedback{
+        margin-top:18px;text-align:center;font-family:ui-rounded, "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;font-weight:600;
+        font-size:clamp(1.3rem,3.4vw,1.7rem);min-height:2.2em;display:flex;align-items:center;justify-content:center;padding:0 8px;
+      }
+      .feedback.good{color:var(--green);}
+      .feedback.gentle{color:var(--ink-soft);}
+      .countup{
+        display:none;margin:6px auto 0;max-width:640px;text-align:center;
+        background:var(--sky);border-radius:16px;padding:12px 16px;font-weight:900;font-size:1.08rem;color:var(--ink);
+      }
+      .countup.show{display:block;}
+      .next-row{display:flex;justify-content:center;margin-top:14px;}
+      .next-btn{
+        display:none;background:var(--green);color:#fff;border:none;border-radius:999px;
+        font-family:ui-rounded, "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;font-weight:700;font-size:1.5rem;padding:16px 42px;min-height:64px;
+        box-shadow:0 5px 0 var(--green-dark);
+      }
+      .next-btn.show{display:inline-block;}
+      .next-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--green-dark);}
+
+      .coin-key{
+        margin-top:22px;background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:14px 16px;
+      }
+      .coin-key h2{font-family:ui-rounded, "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;font-size:1.15rem;margin:0 0 10px;text-align:center;}
+      .key-row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-end;}
+      .key-item{text-align:center;font-weight:900;font-size:.92rem;color:var(--ink-soft);}
+      .key-item .coin{margin-bottom:6px;}
+
+      /* Finish screen */
+      .finish{display:none;text-align:center;background:var(--panel);border:3px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:30px 20px 34px;}
+      .finish.show{display:block;}
+      .finish .big-stars{font-size:clamp(2.2rem,8vw,3.4rem);letter-spacing:4px;line-height:1.2;}
+      .finish h2{font-family:ui-rounded, "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;font-size:clamp(1.8rem,5vw,2.6rem);margin:10px 0 6px;}
+      .finish p{color:var(--ink-soft);font-weight:800;font-size:1.15rem;margin:0 0 20px;}
+      .again-btn{
+        background:var(--green);color:#fff;border:none;border-radius:999px;
+        font-family:ui-rounded, "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;font-weight:700;font-size:1.4rem;padding:15px 40px;min-height:62px;
+        box-shadow:0 5px 0 var(--green-dark);
+      }
+      .again-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--green-dark);}
+      .burst{position:relative;height:0;}
+      @media (prefers-reduced-motion: reduce){
+        .choice,.next-btn,.again-btn,.home-btn{transition:none;}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <a class="home-btn" href="https://scaemrfung.github.io/mr-fung-webgames/">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.2 12 3l9 8.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 9.8V21h13V9.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.8 21v-6.2h4.4V21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Home
+        </a>
+        <div class="top-right">
+          <div class="stars-pill" aria-label="Stars earned"><span class="star-ico" aria-hidden="true">⭐</span><span id="starCount">0</span>&nbsp;stars</div>
+          <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false">🔇 Sound off</button>
+        </div>
+      </div>
+
+      <h1>🪙 Counting Change</h1>
+      <p class="subtitle">Pay with a loonie or a toonie — how much change do you get back?</p>
+
+      <div id="gameArea">
+        <div class="round-row" aria-label="Round progress">
+          <span class="round-label" id="roundLabel">Round 1 of 10</span>
+          <span id="dots"></span>
+        </div>
+
+        <div class="scene">
+          <div class="scene-grid">
+            <div class="thing">
+              <span class="thing-emoji" id="itemEmoji" aria-hidden="true">🍎</span>
+              <div class="thing-name" id="itemName">Apple</div>
+              <div><span class="price-tag" id="priceTag">75¢</span></div>
+            </div>
+            <div class="arrow-mid" aria-hidden="true">➜</div>
+            <div class="pay-box">
+              <div class="pay-label">You pay with</div>
+              <div id="payCoin"></div>
+              <div class="pay-name" id="payName">a loonie · $1.00</div>
+            </div>
+          </div>
+        </div>
+
+        <p class="question">How much <span class="hl">change</span> do you get?</p>
+        <p class="hint-line" id="hintLine">Tap the coins that match your change.</p>
+
+        <div class="choices" id="choices" role="group" aria-label="Change choices"></div>
+
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="countup" id="countup"></div>
+        <div class="next-row"><button class="next-btn" id="nextBtn" type="button">Next ➜</button></div>
+      </div>
+
+      <div class="finish" id="finish">
+        <div class="big-stars" id="bigStars" aria-hidden="true">⭐⭐⭐</div>
+        <h2 id="finishTitle">Great counting!</h2>
+        <p id="finishText">You finished 10 rounds.</p>
+        <button class="again-btn" id="againBtn" type="button">▶ Play again</button>
+      </div>
+
+      <div class="coin-key" aria-label="Canadian coin guide">
+        <h2>Our Canadian coins</h2>
+        <div class="key-row" id="keyRow"></div>
+      </div>
+    </div>
+
+    <script>
+      (function(){
+        "use strict";
+
+        // ---------- Canadian coins only ----------
+        var COINS = {
+          nickel:  { cents: 5,   label: "5¢",  name: "Nickel",  cls: "sm-nickel", kind: "" },
+          dime:    { cents: 10,  label: "10¢", name: "Dime",    cls: "sm-dime",   kind: "" },
+          quarter: { cents: 25,  label: "25¢", name: "Quarter", cls: "sm-quarter",kind: "" },
+          loonie:  { cents: 100, label: "$1",  name: "Loonie",  cls: "md",        kind: "gold" },
+          toonie:  { cents: 200, label: "$2",  name: "Toonie",  cls: "md",        kind: "toonie" }
+        };
+        var GREEDY = ["loonie","quarter","dime","nickel"];
+
+        var ITEMS = [
+          { emoji:"🍎", name:"Apple" }, { emoji:"🍌", name:"Banana" }, { emoji:"🍊", name:"Orange" },
+          { emoji:"🍓", name:"Strawberries" }, { emoji:"🍪", name:"Cookie" }, { emoji:"🍩", name:"Donut" },
+          { emoji:"✏️", name:"Pencil" }, { emoji:"🖍️", name:"Crayons" }, { emoji:"📏", name:"Ruler" },
+          { emoji:"📕", name:"Book" }, { emoji:"🧸", name:"Teddy bear" }, { emoji:"🎈", name:"Balloon" },
+          { emoji:"🚗", name:"Toy car" }, { emoji:"🪀", name:"Yo-yo" }, { emoji:"🧃", name:"Juice box" },
+          { emoji:"🌻", name:"Flower" }, { emoji:"🥕", name:"Carrot" }, { emoji:"🧀", name:"Cheese" },
+          { emoji:"🪁", name:"Kite" }, { emoji:"🎨", name:"Paint set" }
+        ];
+
+        var PRAISE = ["Way to go! ⭐","Super counting! ⭐","You did it! ⭐","Great job! ⭐","Fantastic! ⭐","Brilliant counting! ⭐"];
+        var GENTLE = ["Good try! Let's count up together and try again.","Almost! Have another look — you can do it.","Nice try! Count up from the price to what you paid.","Keep going! Try counting the change one more time."];
+
+        var TOTAL_ROUNDS = 10;
+        var round = 0, stars = 0, solved = false, tries = 0;
+        var current = null;
+        var usedItems = [];
+        var soundOn = false;
+        var audioCtx = null;
+
+        var $ = function(id){ return document.getElementById(id); };
+        var el = {
+          starCount: $("starCount"), roundLabel: $("roundLabel"), dots: $("dots"),
+          itemEmoji: $("itemEmoji"), itemName: $("itemName"), priceTag: $("priceTag"),
+          payCoin: $("payCoin"), payName: $("payName"),
+          choices: $("choices"), feedback: $("feedback"), countup: $("countup"),
+          hintLine: $("hintLine"), nextBtn: $("nextBtn"),
+          gameArea: $("gameArea"), finish: $("finish"),
+          bigStars: $("bigStars"), finishTitle: $("finishTitle"), finishText: $("finishText"),
+          soundBtn: $("soundBtn"), keyRow: $("keyRow")
+        };
+
+        function fmt(cents){
+          if (cents >= 100) {
+            var d = Math.floor(cents/100), r = cents % 100;
+            return r === 0 ? "$" + d + ".00" : "$" + d + "." + (r < 10 ? "0" + r : r);
+          }
+          return cents + "¢";
+        }
+
+        function coinHTML(key, sizeCls){
+          var c = COINS[key];
+          var cls = sizeCls || c.cls;
+          return '<span class="coin ' + c.kind + ' ' + cls + '" aria-hidden="true">' +
+                   '<span class="c-val">' + c.label + '</span>' +
+                   '<span class="c-name">' + c.name + '</span></span>';
+        }
+
+        function breakdown(cents){
+          var out = [], rest = cents;
+          for (var i = 0; i < GREEDY.length; i++){
+            var key = GREEDY[i], v = COINS[key].cents;
+            while (rest >= v){ out.push(key); rest -= v; }
+          }
+          return out;
+        }
+
+        function coinsRowHTML(cents){
+          var parts = breakdown(cents);
+          if (!parts.length) return '<span style="font-weight:900;color:var(--ink-soft)">No coins</span>';
+          var h = "";
+          for (var i = 0; i < parts.length; i++) h += coinHTML(parts[i]);
+          return h;
+        }
+
+        // ---------- Sound (Web Audio, gentle tones) ----------
+        function beep(freq, start, dur, type){
+          if (!soundOn) return;
+          try{
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var t = audioCtx.currentTime + start;
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = type || "sine"; o.frequency.value = freq;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(t); o.stop(t + dur + 0.05);
+          }catch(e){ /* sound is a bonus, never a blocker */ }
+        }
+        function sndTap(){ beep(520, 0, 0.12, "triangle"); }
+        function sndGood(){ beep(523, 0, 0.16); beep(659, 0.12, 0.16); beep(784, 0.24, 0.28); }
+        function sndGentle(){ beep(392, 0, 0.18, "triangle"); beep(330, 0.16, 0.22, "triangle"); }
+        function sndFanfare(){ beep(523,0,0.16); beep(659,0.13,0.16); beep(784,0.26,0.16); beep(1047,0.39,0.34); }
+
+        el.soundBtn.addEventListener("click", function(){
+          soundOn = !soundOn;
+          el.soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+          el.soundBtn.textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off";
+          if (soundOn) sndTap();
+        });
+
+        // ---------- Game setup ----------
+        function pickItem(){
+          var pool = ITEMS.filter(function(it){ return usedItems.indexOf(it.name) === -1; });
+          if (!pool.length){ usedItems = []; pool = ITEMS.slice(); }
+          var it = pool[Math.floor(Math.random() * pool.length)];
+          usedItems.push(it.name);
+          return it;
+        }
+
+        function makeRound(){
+          var item = pickItem();
+          // Price: multiple of 5, between 15¢ and $1.95, never exactly $1.00 (no change)
+          var price;
+          do { price = 15 + Math.floor(Math.random() * 37) * 5; } while (price === 100 || price >= 200);
+          var payKey = price < 100 ? "loonie" : "toonie";
+          var pay = COINS[payKey].cents;
+          var change = pay - price;
+
+          // Two wrong choices: close, friendly amounts, still multiples of 5
+          var opts = [change];
+          var deltas = [5, -5, 10, -10, 15, -15, 20, -20, 25, -25, 30, -30];
+          var guard = 0;
+          while (opts.length < 3 && guard < 60){
+            guard++;
+            var d = deltas[Math.floor(Math.random() * deltas.length)];
+            var cand = change + d;
+            if (cand > 0 && cand < 200 && opts.indexOf(cand) === -1) opts.push(cand);
+          }
+          while (opts.length < 3){ var extra = change + opts.length * 35; if (opts.indexOf(extra) === -1) opts.push(extra); }
+          // Shuffle
+          for (var i = opts.length - 1; i > 0; i--){
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = opts[i]; opts[i] = opts[j]; opts[j] = tmp;
+          }
+          return { item: item, price: price, payKey: payKey, pay: pay, change: change, options: opts };
+        }
+
+        function renderDots(){
+          var h = "";
+          for (var i = 0; i < TOTAL_ROUNDS; i++){
+            var cls = i < round ? "dot done" : (i === round ? "dot now" : "dot");
+            h += '<span class="' + cls + '">' + (i < round ? "★" : "") + '</span>';
+          }
+          el.dots.innerHTML = h;
+        }
+
+        function countUpText(){
+          // Count up by coin steps from price to pay amount, e.g. 75¢ → 80¢ (nickel) → $1.00 (two dimes)
+          var steps = breakdown(current.change);
+          var running = current.price, parts = [fmt(current.price)];
+          for (var i = 0; i < steps.length; i++){
+            running += COINS[steps[i]].cents;
+            parts.push(fmt(running));
+          }
+          return "Count up: " + parts.join("  →  ") + " &nbsp;·&nbsp; the coins you added are your change!";
+        }
+
+        function renderRound(){
+          solved = false; tries = 0;
+          current = makeRound();
+          el.roundLabel.textContent = "Round " + (round + 1) + " of " + TOTAL_ROUNDS;
+          renderDots();
+          el.itemEmoji.textContent = current.item.emoji;
+          el.itemName.textContent = current.item.name;
+          el.priceTag.textContent = fmt(current.price);
+          el.payCoin.innerHTML = coinHTML(current.payKey, "lg");
+          el.payName.textContent = (current.payKey === "loonie" ? "a loonie · $1.00" : "a toonie · $2.00");
+          el.hintLine.textContent = "Tap the coins that match your change.";
+          el.feedback.textContent = "";
+          el.feedback.className = "feedback";
+          el.countup.className = "countup";
+          el.countup.innerHTML = "";
+          el.nextBtn.className = "next-btn";
+          el.nextBtn.textContent = round === TOTAL_ROUNDS - 1 ? "Finish ⭐" : "Next ➜";
+
+          el.choices.innerHTML = "";
+          current.options.forEach(function(amt){
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "choice";
+            b.setAttribute("aria-label", "Change of " + fmt(amt));
+            b.innerHTML = '<span class="coin-row">' + coinsRowHTML(amt) + '</span><span class="amt">' + fmt(amt) + '</span>';
+            b.addEventListener("click", function(){ choose(b, amt); });
+            el.choices.appendChild(b);
+          });
+        }
+
+        function choose(btn, amt){
+          if (solved) return;
+          if (amt === current.change){
+            solved = true; stars++;
+            el.starCount.textContent = stars;
+            btn.classList.add("correct");
+            var btns = el.choices.querySelectorAll(".choice");
+            for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+            el.feedback.textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)] + " " +
+              fmt(current.pay) + " − " + fmt(current.price) + " = " + fmt(current.change) + " change.";
+            el.feedback.className = "feedback good";
+            el.hintLine.textContent = "You earned a star!";
+            el.countup.innerHTML = countUpText();
+            el.countup.className = "countup show";
+            sndGood();
+            el.nextBtn.className = "next-btn show";
+            el.nextBtn.focus();
+          } else {
+            tries++;
+            btn.classList.add("try");
+            btn.disabled = true;
+            el.feedback.textContent = GENTLE[Math.floor(Math.random() * GENTLE.length)];
+            el.feedback.className = "feedback gentle";
+            el.countup.innerHTML = countUpText();
+            el.countup.className = "countup show";
+            sndGentle();
+          }
+        }
+
+        el.nextBtn.addEventListener("click", function(){
+          sndTap();
+          round++;
+          if (round >= TOTAL_ROUNDS){ showFinish(); }
+          else renderRound();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        function showFinish(){
+          el.gameArea.style.display = "none";
+          var starStr = "";
+          for (var i = 0; i < TOTAL_ROUNDS; i++) starStr += i < stars ? "⭐" : "☆";
+          el.bigStars.textContent = starStr;
+          el.finishTitle.textContent = stars >= 9 ? "Money Star! 🌟" : (stars >= 6 ? "Great counting!" : "Good practising!");
+          el.finishText.textContent = "You earned " + stars + " of " + TOTAL_ROUNDS + " stars paying with loonies and toonies. Every try helped you learn!";
+          el.finish.className = "finish show";
+          sndFanfare();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        $("againBtn").addEventListener("click", function(){
+          sndTap();
+          round = 0; stars = 0; usedItems = [];
+          el.starCount.textContent = "0";
+          el.finish.className = "finish";
+          el.gameArea.style.display = "";
+          renderRound();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        // ---------- Coin guide ----------
+        (function renderKey(){
+          var order = ["nickel","dime","quarter","loonie","toonie"];
+          var labels = { nickel:"Nickel · 5¢", dime:"Dime · 10¢", quarter:"Quarter · 25¢", loonie:"Loonie · $1", toonie:"Toonie · $2" };
+          var h = "";
+          order.forEach(function(k){
+            h += '<div class="key-item">' + coinHTML(k) + '<div>' + labels[k] + '</div></div>';
+          });
+          el.keyRow.innerHTML = h;
+        })();
+
+        renderRound();
+      })();
+    </script>
+  </body>
+</html>

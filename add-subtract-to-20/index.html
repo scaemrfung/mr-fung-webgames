@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Add &amp; Subtract to 20</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fdf6e9;
+        --bg-soft: #fffdf6;
+        --card: #ffffff;
+        --ink: #22303c;
+        --ink-soft: #55636e;
+        --line: #e8dcc3;
+        --teal: #0e7c6b;
+        --teal-dark: #0a5f52;
+        --teal-soft: #dff3ee;
+        --coral: #e4572e;
+        --coral-soft: #fde9e2;
+        --sun: #f5b301;
+        --sun-soft: #fdf0cd;
+        --good: #1e9e5a;
+        --good-soft: #dcf5e6;
+        --shadow: 0 6px 0 rgba(34, 48, 60, 0.10), 0 14px 28px rgba(34, 48, 60, 0.10);
+        --btn-shadow: 0 5px 0 rgba(34, 48, 60, 0.18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17222b;
+          --bg-soft: #1c2a35;
+          --card: #22333f;
+          --ink: #f2ede2;
+          --ink-soft: #b9c6cf;
+          --line: #38505f;
+          --teal: #2fbf9f;
+          --teal-dark: #7fe3cb;
+          --teal-soft: #1d4038;
+          --coral: #ff8a63;
+          --coral-soft: #4a2b20;
+          --sun: #ffc93c;
+          --sun-soft: #4a3a10;
+          --good: #4ade80;
+          --good-soft: #1d4030;
+          --shadow: 0 6px 0 rgba(0, 0, 0, 0.25), 0 14px 28px rgba(0, 0, 0, 0.35);
+          --btn-shadow: 0 5px 0 rgba(0, 0, 0, 0.4);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button { font-family: inherit; cursor: pointer; }
+      button:focus-visible, a:focus-visible {
+        outline: 4px solid var(--sun);
+        outline-offset: 2px;
+      }
+
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 14px 16px 40px;
+      }
+
+      /* ---------- Top bar ---------- */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .home-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 52px;
+        padding: 10px 22px 10px 18px;
+        border-radius: 999px;
+        background: var(--teal);
+        color: #ffffff;
+        font-family: "Fredoka", sans-serif;
+        font-weight: 600;
+        font-size: 1.2rem;
+        letter-spacing: 0.01em;
+        text-decoration: none;
+        box-shadow: var(--btn-shadow);
+        border: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .home-btn { color: #0d2420; background: var(--teal); }
+      }
+      .home-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+      .home-btn svg { width: 26px; height: 26px; flex: none; }
+
+      .sound-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 52px;
+        padding: 10px 20px;
+        border-radius: 999px;
+        background: var(--card);
+        color: var(--ink);
+        border: 3px solid var(--line);
+        font-family: "Fredoka", sans-serif;
+        font-weight: 600;
+        font-size: 1.1rem;
+        box-shadow: var(--btn-shadow);
+      }
+      .sound-btn:active { transform: translateY(3px); }
+      .sound-btn svg { width: 24px; height: 24px; flex: none; }
+
+      /* ---------- Title ---------- */
+      h1 {
+        font-family: "Fredoka", sans-serif;
+        font-weight: 700;
+        font-size: clamp(1.9rem, 5.5vw, 3rem);
+        text-align: center;
+        margin: 18px 0 4px;
+        letter-spacing: 0.01em;
+      }
+      .subtitle {
+        text-align: center;
+        color: var(--ink-soft);
+        font-weight: 700;
+        font-size: clamp(1rem, 2.6vw, 1.2rem);
+        margin: 0 0 18px;
+      }
+
+      /* ---------- Mode picker ---------- */
+      .modes {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      .mode-btn {
+        min-height: 60px;
+        min-width: 150px;
+        padding: 10px 22px;
+        border-radius: 18px;
+        border: 3px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        font-family: "Fredoka", sans-serif;
+        font-weight: 600;
+        font-size: 1.25rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: var(--btn-shadow);
+      }
+      .mode-btn .sign {
+        display: inline-grid;
+        place-items: center;
+        width: 38px; height: 38px;
+        border-radius: 12px;
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .mode-btn[data-mode="add"] .sign { background: var(--teal-soft); color: var(--teal-dark); }
+      .mode-btn[data-mode="sub"] .sign { background: var(--coral-soft); color: var(--coral); }
+      .mode-btn[data-mode="mix"] .sign { background: var(--sun-soft); color: #9a6d00; }
+      @media (prefers-color-scheme: dark) {
+        .mode-btn[data-mode="mix"] .sign { color: var(--sun); }
+      }
+      .mode-btn[aria-pressed="true"] {
+        border-color: var(--teal);
+        background: var(--teal-soft);
+      }
+      .mode-btn:active { transform: translateY(3px); }
+
+      /* ---------- Score strip ---------- */
+      .score-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: var(--card);
+        border: 3px solid var(--line);
+        border-radius: 18px;
+        padding: 10px 18px;
+        margin-bottom: 16px;
+      }
+      .q-count {
+        font-family: "Fredoka", sans-serif;
+        font-weight: 600;
+        font-size: 1.15rem;
+        color: var(--ink-soft);
+      }
+      .stars {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .stars svg { width: 30px; height: 30px; }
+      .stars .star-off { color: var(--line); }
+      .stars .star-on { color: var(--sun); }
+      @keyframes starPop {
+        0% { transform: scale(0.4) rotate(-20deg); }
+        60% { transform: scale(1.35) rotate(8deg); }
+        100% { transform: scale(1) rotate(0deg); }
+      }
+      .stars .star-pop { animation: starPop 0.45s ease; }
+      @media (prefers-reduced-motion: reduce) {
+        .stars .star-pop { animation: none; }
+      }
+
+      /* ---------- Question card ---------- */
+      .card {
+        background: var(--card);
+        border: 3px solid var(--line);
+        border-radius: 26px;
+        box-shadow: var(--shadow);
+        padding: clamp(18px, 4vw, 34px);
+      }
+      .equation {
+        font-family: "Fredoka", sans-serif;
+        font-weight: 700;
+        font-size: clamp(3rem, 11vw, 5.2rem);
+        text-align: center;
+        line-height: 1.1;
+        margin: 0 0 6px;
+        letter-spacing: 0.02em;
+      }
+      .equation .op-add { color: var(--teal); }
+      .equation .op-sub { color: var(--coral); }
+      .equation .qmark {
+        display: inline-grid;
+        place-items: center;
+        min-width: 0.95em;
+        padding: 0 0.08em;
+        border-radius: 16px;
+        background: var(--sun-soft);
+        color: #9a6d00;
+      }
+      @media (prefers-color-scheme: dark) {
+        .equation .qmark { color: var(--sun); }
+      }
+      .word-line {
+        text-align: center;
+        font-size: clamp(1.05rem, 3vw, 1.3rem);
+        font-weight: 800;
+        color: var(--ink-soft);
+        margin: 0 0 16px;
+        min-height: 1.4em;
+      }
+
+      /* ---------- Picture area ---------- */
+      .pics {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: clamp(10px, 3vw, 28px);
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .pic-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        justify-content: center;
+        align-content: flex-start;
+        max-width: 340px;
+        min-height: 56px;
+        padding: 12px;
+        border-radius: 18px;
+        background: var(--bg-soft);
+        border: 2px dashed var(--line);
+      }
+      .pic-group .pic { width: clamp(34px, 7vw, 46px); height: clamp(34px, 7vw, 46px); }
+      .pic-group .pic.gone { opacity: 0.28; filter: grayscale(1); position: relative; }
+      .pics .plus-sign, .pics .minus-sign {
+        font-family: "Fredoka", sans-serif;
+        font-weight: 700;
+        font-size: 2.4rem;
+        align-self: center;
+        line-height: 1;
+      }
+      .pics .plus-sign { color: var(--teal); }
+      .pics .minus-sign { color: var(--coral); }
+      .pic-wrap { position: relative; display: inline-block; }
+      .pic-wrap .x-mark {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-family: "Fredoka", sans-serif;
+        font-weight: 700;
+        font-size: 2rem;
+        color: var(--coral);
+        pointer-events: none;
+      }
+
+      /* ---------- Feedback ---------- */
+      .feedback {
+        min-height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-family: "Fredoka", sans-serif;
+        font-weight: 600;
+        font-size: clamp(1.3rem, 4vw, 1.7rem);
+        padding: 6px 10px;
+      }
+      .feedback.good { color: var(--good); }
+      .feedback.try { color: var(--ink-soft); }
+
+      /* ---------- Answers ---------- */
+      .answers {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      .answer-btn {
+        min-height: 96px;
+        border-radius: 22px;
+        border: 3px solid var(--line);
+        background: var(--bg-soft);
+        color: var(--ink);
+        font-family: "Fredoka", sans-serif;
+        font-weight: 700;
+        font-size: clamp(2rem, 7vw, 2.9rem);
+        box-shadow: var(--btn-shadow);
+        transition: transform 0.08s ease, background 0.15s ease;
+      }
+      .answer-btn:active { transform: translateY(3px); }
+      .answer-btn.correct {
+        background: var(--good-soft);
+        border-color: var(--good);
+        color: var(--good);
+      }
+      .answer-btn.nudge { opacity: 0.45; }
+      .answer-btn:disabled { cursor: default; }
+
+      .next-row {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+        min-height: 64px;
+      }
+      .next-btn, .again-btn {
+        min-height: 64px;
+        padding: 12px 36px;
+        border-radius: 999px;
+        border: none;
+        background: var(--teal);
+        color: #ffffff;
+        font-family: "Fredoka", sans-serif;
+        font-weight: 600;
+        font-size: 1.4rem;
+        box-shadow: var(--btn-shadow);
+        display: none;
+        align-items: center;
+        gap: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .next-btn, .again-btn { color: #0d2420; }
+      }
+      .next-btn.show, .again-btn.show { display: inline-flex; }
+      .next-btn:active, .again-btn:active { transform: translateY(3px); }
+
+      /* ---------- End screen ---------- */
+      .end-screen { text-align: center; display: none; }
+      .end-screen.show { display: block; }
+      .end-screen .big-stars { display: flex; justify-content: center; gap: 6px; margin: 10px 0 14px; flex-wrap: wrap; }
+      .end-screen .big-stars svg { width: 52px; height: 52px; }
+      .end-screen h2 {
+        font-family: "Fredoka", sans-serif;
+        font-weight: 700;
+        font-size: clamp(2rem, 6vw, 2.8rem);
+        margin: 6px 0;
+      }
+      .end-screen p {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--ink-soft);
+        margin: 0 0 20px;
+      }
+      .game-area.hidden { display: none; }
+
+      @media (max-width: 560px) {
+        .answers { gap: 10px; }
+        .answer-btn { min-height: 84px; border-radius: 18px; }
+        .mode-btn { min-width: 0; flex: 1 1 30%; padding: 10px 8px; font-size: 1.1rem; }
+        .home-btn, .sound-btn { min-height: 50px; font-size: 1.05rem; padding: 9px 16px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <a class="home-btn" href="https://scaemrfung.github.io/mr-fung-webgames/">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.2 12 3l9 8.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 9.8V21h13V9.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.8 21v-6.2h4.4V21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Home
+        </a>
+        <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">
+          <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.4 4.4 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+          <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:none"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z" fill="currentColor"/><path d="M16 9.5l6 6M22 9.5l-6 6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+          <span id="soundLabel">Sound On</span>
+        </button>
+      </div>
+
+      <h1>Add &amp; Subtract to 20</h1>
+      <p class="subtitle">Count the pictures, pick the answer, earn stars!</p>
+
+      <div class="modes" role="group" aria-label="Choose addition, subtraction, or mixed">
+        <button class="mode-btn" type="button" data-mode="add" aria-pressed="true"><span class="sign">+</span> Add</button>
+        <button class="mode-btn" type="button" data-mode="sub" aria-pressed="false"><span class="sign">−</span> Subtract</button>
+        <button class="mode-btn" type="button" data-mode="mix" aria-pressed="false"><span class="sign">±</span> Mixed</button>
+      </div>
+
+      <div class="score-strip">
+        <span class="q-count" id="qCount">Question 1 of 10</span>
+        <div class="stars" id="stars" aria-label="Stars earned"></div>
+      </div>
+
+      <div class="card">
+        <div class="game-area" id="gameArea">
+          <p class="equation" id="equation"></p>
+          <p class="word-line" id="wordLine"></p>
+          <div class="pics" id="pics"></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="answers" id="answers"></div>
+          <div class="next-row">
+            <button class="next-btn" id="nextBtn" type="button">Next <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+
+        <div class="end-screen" id="endScreen">
+          <div class="big-stars" id="bigStars"></div>
+          <h2 id="endTitle">Great job!</h2>
+          <p id="endText"></p>
+          <button class="again-btn show" id="againBtn" type="button">Play Again</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var TOTAL = 10;
+
+        /* ---------- Picture shapes (inline SVG) ---------- */
+        function picApple(color) {
+          return '<svg class="pic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 10c-1-3 1-6 5-7 0 4-2 7-5 7z" fill="#3d9b4f"/><path d="M24 12c2-1 4-2 7-2 7 0 12 6 12 14 0 10-7 19-12 19-3 0-4-1-7-1s-4 1-7 1c-5 0-12-9-12-19 0-8 5-14 12-14 3 0 5 1 7 2z" fill="' + color + '"/></svg>';
+        }
+        function picStar(color) {
+          return '<svg class="pic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l5.9 12.4 13.6 1.7-10 9.4 2.6 13.4L24 34.3l-12.1 6.6L14.5 27.5l-10-9.4 13.6-1.7z" fill="' + color + '" stroke="rgba(0,0,0,0.12)" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+        }
+        function picFish(color) {
+          return '<svg class="pic" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24c6-9 14-13 22-13 7 0 12 5 16 13-4 8-9 13-16 13-8 0-16-4-22-13z" fill="' + color + '"/><path d="M42 24l5-8v16z" fill="' + color + '" opacity="0.75"/><circle cx="15" cy="21" r="2.6" fill="#22303c"/></svg>';
+        }
+        function picFlower(color) {
+          var petals = "";
+          var angles = [0, 60, 120, 180, 240, 300];
+          for (var i = 0; i < angles.length; i++) {
+            petals += '<ellipse cx="24" cy="12" rx="6" ry="9" fill="' + color + '" transform="rotate(' + angles[i] + ' 24 24)"/>';
+          }
+          return '<svg class="pic" viewBox="0 0 48 48" aria-hidden="true">' + petals + '<circle cx="24" cy="24" r="6.5" fill="#f5b301"/></svg>';
+        }
+        function picBalloon(color) {
+          return '<svg class="pic" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="17" rx="13" ry="15" fill="' + color + '"/><path d="M22 32h4l-2 4z" fill="' + color + '"/><path d="M24 36c-2 3 2 4 0 7" stroke="#8a97a3" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+        }
+        function picHeart(color) {
+          return '<svg class="pic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42S6 30 6 17.5C6 10.6 11.2 6 17 6c3 0 5.7 1.6 7 3.7C25.3 7.6 28 6 31 6c5.8 0 11 4.6 11 11.5C42 30 24 42 24 42z" fill="' + color + '"/></svg>';
+        }
+        var PICTURES = [
+          { make: picApple, colors: ["#e23b3b", "#3d9b4f"], name: "apples" },
+          { make: picStar, colors: ["#f5b301", "#f28c28"], name: "stars" },
+          { make: picFish, colors: ["#2e8fd9", "#f28c28", "#7b5ea7"], name: "fish" },
+          { make: picFlower, colors: ["#ef6aa5", "#8a63d2", "#e4572e"], name: "flowers" },
+          { make: picBalloon, colors: ["#e23b3b", "#2e8fd9", "#3d9b4f"], name: "balloons" },
+          { make: picHeart, colors: ["#e23b3b", "#ef6aa5"], name: "hearts" }
+        ];
+
+        function starSVG(cls) {
+          return '<svg class="' + cls + '" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l5.9 12.4 13.6 1.7-10 9.4 2.6 13.4L24 34.3l-12.1 6.6L14.5 27.5l-10-9.4 13.6-1.7z" fill="currentColor"/></svg>';
+        }
+
+        /* ---------- Sound (Web Audio, nothing saved) ---------- */
+        var soundOn = true;
+        var audioCtx = null;
+        function beep(freq, start, dur, type) {
+          if (!soundOn) return;
+          try {
+            if (!audioCtx) {
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return;
+              audioCtx = new AC();
+            }
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var t = audioCtx.currentTime + start;
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = type || "sine";
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + dur + 0.05);
+          } catch (e) { /* sound is a bonus; never break the game */ }
+        }
+        function playTap() { beep(520, 0, 0.12, "triangle"); }
+        function playGood() { beep(523, 0, 0.16, "sine"); beep(659, 0.12, 0.16, "sine"); beep(784, 0.24, 0.3, "sine"); }
+        function playTry() { beep(330, 0, 0.18, "triangle"); beep(262, 0.16, 0.22, "triangle"); }
+        function playWin() { beep(523, 0, 0.16, "sine"); beep(659, 0.13, 0.16, "sine"); beep(784, 0.26, 0.16, "sine"); beep(1047, 0.39, 0.4, "sine"); }
+
+        var soundBtn = document.getElementById("soundBtn");
+        var soundLabel = document.getElementById("soundLabel");
+        var soundIconOn = document.getElementById("soundIconOn");
+        var soundIconOff = document.getElementById("soundIconOff");
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+          soundLabel.textContent = soundOn ? "Sound On" : "Sound Off";
+          soundIconOn.style.display = soundOn ? "" : "none";
+          soundIconOff.style.display = soundOn ? "none" : "";
+          if (soundOn) playTap();
+        });
+
+        /* ---------- Game state (in memory only) ---------- */
+        var mode = "add";
+        var qIndex = 0;       // 0-based current question
+        var starsEarned = 0;
+        var current = null;   // {a, b, op, answer, pic, color}
+        var locked = false;
+
+        var equationEl = document.getElementById("equation");
+        var wordLineEl = document.getElementById("wordLine");
+        var picsEl = document.getElementById("pics");
+        var feedbackEl = document.getElementById("feedback");
+        var answersEl = document.getElementById("answers");
+        var nextBtn = document.getElementById("nextBtn");
+        var qCountEl = document.getElementById("qCount");
+        var starsEl = document.getElementById("stars");
+        var gameArea = document.getElementById("gameArea");
+        var endScreen = document.getElementById("endScreen");
+        var bigStarsEl = document.getElementById("bigStars");
+        var endTitleEl = document.getElementById("endTitle");
+        var endTextEl = document.getElementById("endText");
+        var againBtn = document.getElementById("againBtn");
+
+        var PRAISE = ["Great job!", "Super work!", "You did it!", "Way to go!", "Awesome!", "Brilliant!"];
+        var TRY_AGAIN = ["Good try! Look at the pictures and try again.", "Almost! Count once more — you can do it!", "Nice trying! Have another go."];
+
+        function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        function makeQuestion() {
+          var op = mode;
+          if (mode === "mix") op = Math.random() < 0.5 ? "add" : "sub";
+          var a, b, answer;
+          if (op === "add") {
+            a = randInt(1, 15);
+            b = randInt(1, 20 - a);
+            if (a + b < 3) b = 3 - a;
+            answer = a + b;
+          } else {
+            a = randInt(3, 20);
+            b = randInt(1, a - 1);
+            answer = a - b;
+          }
+          var pic = pick(PICTURES);
+          return { a: a, b: b, op: op, answer: answer, pic: pic, color: pick(pic.colors) };
+        }
+
+        function picGroup(count, goneFrom) {
+          var html = '<div class="pic-group">';
+          for (var i = 0; i < count; i++) {
+            var gone = (goneFrom !== undefined && i >= goneFrom);
+            if (gone) {
+              html += '<span class="pic-wrap">' + current.pic.make(current.color).replace('class="pic"', 'class="pic gone"') + '<span class="x-mark">✕</span></span>';
+            } else {
+              html += current.pic.make(current.color);
+            }
+          }
+          html += "</div>";
+          return html;
+        }
+
+        function renderStars(popLast) {
+          var html = "";
+          for (var i = 0; i < TOTAL; i++) {
+            var on = i < starsEarned;
+            var cls = on ? "star-on" : "star-off";
+            if (popLast && on && i === starsEarned - 1) cls += " star-pop";
+            html += starSVG(cls);
+          }
+          starsEl.innerHTML = html;
+        }
+
+        function renderQuestion() {
+          locked = false;
+          current = makeQuestion();
+          var q = current;
+          var opSymbol = q.op === "add" ? "+" : "−";
+          var opClass = q.op === "add" ? "op-add" : "op-sub";
+
+          equationEl.innerHTML =
+            q.a + ' <span class="' + opClass + '">' + opSymbol + "</span> " + q.b +
+            ' = <span class="qmark">?</span>';
+
+          if (q.op === "add") {
+            wordLineEl.textContent = q.a + " " + q.pic.name + " and " + q.b + " more " + q.pic.name + ". How many in all?";
+            picsEl.innerHTML = picGroup(q.a) + '<span class="plus-sign">+</span>' + picGroup(q.b);
+          } else {
+            wordLineEl.textContent = q.a + " " + q.pic.name + ". " + q.b + " go away. How many are left?";
+            picsEl.innerHTML = picGroup(q.a, q.a - q.b);
+          }
+
+          feedbackEl.textContent = "";
+          feedbackEl.className = "feedback";
+          nextBtn.classList.remove("show");
+          qCountEl.textContent = "Question " + (qIndex + 1) + " of " + TOTAL;
+
+          // Build 3 answer choices: the answer and two nearby numbers.
+          var choices = [q.answer];
+          var offsets = [1, -1, 2, -2, 3, -3, 10, -10];
+          var oi = 0;
+          while (choices.length < 3 && oi < offsets.length) {
+            var cand = q.answer + offsets[oi++];
+            if (cand >= 0 && cand <= 20 && choices.indexOf(cand) === -1) choices.push(cand);
+          }
+          // Shuffle
+          for (var i = choices.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = choices[i]; choices[i] = choices[j]; choices[j] = tmp;
+          }
+          answersEl.innerHTML = "";
+          choices.forEach(function (c) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "answer-btn";
+            btn.textContent = c;
+            btn.addEventListener("click", function () { choose(btn, c); });
+            answersEl.appendChild(btn);
+          });
+        }
+
+        function choose(btn, value) {
+          if (locked) return;
+          if (value === current.answer) {
+            locked = true;
+            btn.classList.add("correct");
+            var all = answersEl.querySelectorAll(".answer-btn");
+            for (var i = 0; i < all.length; i++) all[i].disabled = true;
+            starsEarned++;
+            renderStars(true);
+            feedbackEl.textContent = pick(PRAISE) + " " + current.a + " " + (current.op === "add" ? "+" : "−") + " " + current.b + " = " + current.answer;
+            feedbackEl.className = "feedback good";
+            playGood();
+            if (qIndex === TOTAL - 1) {
+              nextBtn.innerHTML = 'See My Stars <span aria-hidden="true">★</span>';
+            } else {
+              nextBtn.innerHTML = 'Next <span aria-hidden="true">→</span>';
+            }
+            nextBtn.classList.add("show");
+            nextBtn.focus();
+          } else {
+            // Gentle, no penalty: dim the wrong pick and invite another try.
+            btn.classList.add("nudge");
+            btn.disabled = true;
+            feedbackEl.textContent = pick(TRY_AGAIN);
+            feedbackEl.className = "feedback try";
+            playTry();
+          }
+        }
+
+        function showEnd() {
+          gameArea.classList.add("hidden");
+          endScreen.classList.add("show");
+          var html = "";
+          for (var i = 0; i < TOTAL; i++) {
+            html += starSVG(i < starsEarned ? "star-on" : "star-off");
+          }
+          bigStarsEl.innerHTML = html;
+          if (starsEarned === TOTAL) {
+            endTitleEl.textContent = "Wow — a perfect round!";
+          } else if (starsEarned >= 7) {
+            endTitleEl.textContent = "Great job!";
+          } else if (starsEarned >= 4) {
+            endTitleEl.textContent = "Good work!";
+          } else {
+            endTitleEl.textContent = "Nice practising!";
+          }
+          endTextEl.textContent = "You earned " + starsEarned + " of " + TOTAL + " stars. Tap Play Again to keep going!";
+          playWin();
+          againBtn.focus();
+        }
+
+        function startRound() {
+          qIndex = 0;
+          starsEarned = 0;
+          renderStars(false);
+          gameArea.classList.remove("hidden");
+          endScreen.classList.remove("show");
+          renderQuestion();
+        }
+
+        nextBtn.addEventListener("click", function () {
+          playTap();
+          if (qIndex === TOTAL - 1) {
+            showEnd();
+          } else {
+            qIndex++;
+            renderQuestion();
+          }
+        });
+
+        againBtn.addEventListener("click", function () {
+          playTap();
+          startRound();
+        });
+
+        var modeBtns = document.querySelectorAll(".mode-btn");
+        modeBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (btn.getAttribute("data-mode") === mode && !endScreen.classList.contains("show") && qIndex === 0 && starsEarned === 0) {
+              playTap();
+              return;
+            }
+            mode = btn.getAttribute("data-mode");
+            modeBtns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+            playTap();
+            startRound();
+          });
+        });
+
+        startRound();
+      })();
+    </script>
+  </body>
+</html>
