@@ -1,744 +1,430 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
-    <title>MP3 Converter</title>
-    <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
-    <style>
-      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>MP3 Converter — Audio & Video to MP3</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFBF5; --surface:#FFFFFF; --surface2:#FFF4E8; --border:#EDE3D6; --border2:#E5D9C8;
+  --text:#1C1917; --muted:#78716C; --muted2:#A8A29E;
+  --accent:#EA580C; --accent-dark:#C2410C; --accent-soft:#FFF1E6; --green:#15803D; --green-bg:#DCFCE7;
+  --red:#DC2626; --shadow:0 10px 30px rgba(28,25,23,.07);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0C0A09; --surface:#1C1917; --surface2:#292524; --border:#292524; --border2:#44403C; --text:#FAFAF9; --muted:#A8A29E; --muted2:#78716C; --accent:#F97316; --accent-dark:#FB923C; --accent-soft:#431407; --green-bg:#052E16; --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+a{color:inherit}
+button,select{font-family:inherit}
+.topbar{max-width:880px;margin:0 auto;padding:16px 20px 0;display:flex;justify-content:space-between;align-items:center}
+.home-btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:700;font-size:13px;letter-spacing:.02em;background:var(--surface);border:1px solid var(--border);padding:9px 14px;border-radius:999px;box-shadow:var(--shadow);min-height:36px}
+.home-btn:hover{border-color:var(--accent)}
+.badge-top{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid #FED7AA;padding:7px 10px;border-radius:999px}
+@media(prefers-color-scheme:dark){.badge-top{border-color:#7C2D12}}
+.wrap{max-width:880px;margin:0 auto;padding:8px 20px 48px}
+.hero{padding:28px 0 10px}
+.hero h1{font-size:clamp(36px,6vw,58px);line-height:.95;letter-spacing:-.04em;margin:0;font-weight:800}
+.hero h1 span{color:var(--accent)}
+.hero p{margin:14px 0 0;color:var(--muted);font-size:17px;max-width:620px;line-height:1.6}
+.wave{display:flex;gap:3px;align-items:end;height:36px;margin:22px 0 6px}
+.wave i{display:block;width:4px;background:var(--accent);border-radius:999px;opacity:.9}
+.wave i:nth-child(3n){background:#FDBA74}.wave i:nth-child(4n){opacity:.45;height:14px!important}.wave i:nth-child(5n){height:28px!important}
 
-      :root {
-        color-scheme: light dark;
-        --bg: #f5f5f7;
-        --surface: #ffffff;
-        --surface-2: #fbfbfd;
-        --surface-3: #eef0f3;
-        --text: #1d1d1f;
-        --muted: #6e6e73;
-        --faint: #86868b;
-        --border: #d9d9de;
-        --border-strong: #c6c6cc;
-        --accent: #0071e3;
-        --accent-hover: #0060c9;
-        --accent-soft: rgba(0, 113, 227, 0.09);
-        --success: #1d7a38;
-        --success-soft: rgba(36, 138, 61, 0.10);
-        --danger: #c81e1e;
-        --danger-soft: rgba(215, 0, 21, 0.08);
-        --track: #e4e4e8;
-        --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 10px 32px rgba(0,0,0,0.06);
-        --seg-bg: #e9e9ed;
-        --seg-active: #ffffff;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #161617;
-          --surface: #232325;
-          --surface-2: #1d1d1f;
-          --surface-3: #2c2c2e;
-          --text: #f5f5f7;
-          --muted: #a1a1a6;
-          --faint: #7d7d82;
-          --border: #3a3a3c;
-          --border-strong: #545458;
-          --accent: #2997ff;
-          --accent-hover: #4dabff;
-          --accent-soft: rgba(41, 151, 255, 0.14);
-          --success: #4cc36a;
-          --success-soft: rgba(48, 209, 88, 0.14);
-          --danger: #ff6961;
-          --danger-soft: rgba(255, 69, 58, 0.14);
-          --track: #3a3a3c;
-          --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 32px rgba(0,0,0,0.35);
-          --seg-bg: #3a3a3c;
-          --seg-active: #636366;
-        }
-      }
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+@media(max-width:640px){.mode-grid{grid-template-columns:1fr}}
+.mode-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:left;cursor:pointer;transition:.15s;position:relative}
+.mode-card.active{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)}
+.mode-card h3{margin:10px 0 6px;font-size:16px;letter-spacing:-.02em}
+.mode-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.mode-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:22px}
+.mode-card .pill{position:absolute;top:14px;right:14px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--surface2);border:1px solid var(--border);padding:4px 7px;border-radius:999px;color:var(--muted)}
 
-      * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; }
-      body {
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        -webkit-font-smoothing: antialiased;
-        line-height: 1.45;
-      }
+.dropzone{margin-top:6px;background:var(--surface);border:2px dashed var(--border2);border-radius:22px;padding:28px 20px;text-align:center;transition:.15s}
+.dropzone.drag{border-color:var(--accent);background:var(--accent-soft)}
+.dropzone h2{margin:0;font-size:20px;letter-spacing:-.02em}
+.dropzone p{margin:8px auto 0;color:var(--muted);font-size:14px;max-width:520px}
+.drop-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.btn{appearance:none;border:0;cursor:pointer;min-height:44px;padding:0 18px;border-radius:999px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-primary{background:var(--text);color:var(--bg)}
+.btn-accent{background:var(--accent);color:white}
+.btn-accent:hover{background:var(--accent-dark)}
+.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn-sm{min-height:36px;padding:0 14px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.file-input{display:none}
+.formats{margin-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.02em;color:var(--muted2);line-height:1.7}
+.controls{margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.controls label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px}
+.bitrates{display:flex;gap:6px;flex-wrap:wrap}
+.bitrates button{border:1px solid var(--border);background:var(--surface2);padding:9px 12px;border-radius:999px;font-weight:700;cursor:pointer;min-height:36px;color:var(--text)}
+.bitrates button.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.list-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 10px}
+.list-head h2{margin:0;font-size:18px;letter-spacing:-.02em}
+.list-head span{color:var(--muted);font-size:13px}
+.empty{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:22px;text-align:center;color:var(--muted);font-size:14px}
+.file-list{display:grid;gap:10px}
+.file-item{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center}
+@media(max-width:560px){.file-item{grid-template-columns:48px 1fr} .file-actions{grid-column:1/-1;justify-content:flex-start}}
+.thumb{width:56px;height:56px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;overflow:hidden;border:1px solid var(--border);font-size:22px;flex-shrink:0}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.video{background:#1C1917;color:white}
+.file-meta{min-width:0}
+.file-name{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-sub{font-size:12.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;align-items:center}
+.tag{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:999px}
+.tag.audio{background:#FFEDD5;color:#9A3412}.tag.video{background:#1C1917;color:white}
+@media(prefers-color-scheme:dark){.tag.audio{background:#431407;color:#FDBA74}.tag.video{background:white;color:black}}
+.progress{height:6px;background:var(--border);border-radius:999px;overflow:hidden;margin-top:10px;display:none}
+.progress i{display:block;height:100%;background:var(--accent);width:0%;transition:width .2s}
+.file-item.converting .progress{display:block}
+.status{font-size:12px;font-weight:700;margin-top:6px}
+.status.done{color:var(--green)}.status.error{color:var(--red)}.status.working{color:var(--accent)}
+.file-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.icon-btn{width:36px;height:36px;border-radius:999px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:grid;place-items:center;font-size:16px}
+.how{margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.how{grid-template-columns:1fr}}
+.how div{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px}
+.how b{display:block;font-size:22px;margin-bottom:6px}
+.how h4{margin:0 0 4px;font-size:14px}.how p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.note{margin-top:18px;font-size:13px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;line-height:1.6}
+.note strong{color:var(--text)}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:20px;background:var(--text);color:var(--bg);padding:11px 16px;border-radius:999px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="home-btn" href="https://scaemrfung.github.io/mr-fung-webgames/">← Home — Fun Playground</a>
+  <span class="badge-top">On-device • No upload</span>
+</div>
 
-      .wrap {
-        max-width: 760px;
-        margin: 0 auto;
-        padding: 28px 18px 56px;
-      }
-
-      .home-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font: inherit;
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--text);
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        padding: 8px 16px 8px 12px;
-        min-height: 2.5rem;
-        text-decoration: none;
-        box-shadow: var(--shadow);
-        margin-bottom: 18px;
-      }
-      .home-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
-      .home-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      .home-btn svg { flex: 0 0 auto; color: var(--accent); }
-
-      header.intro { margin-bottom: 20px; }
-      header.intro h1 {
-        font-size: 28px;
-        line-height: 1.15;
-        letter-spacing: -0.02em;
-        font-weight: 700;
-        margin: 0 0 6px;
-      }
-      header.intro p {
-        margin: 0;
-        font-size: 15px;
-        color: var(--muted);
-        max-width: 56ch;
-      }
-
-      .card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        box-shadow: var(--shadow);
-        overflow: hidden;
-      }
-
-      /* ---------- Drop zone ---------- */
-      .dropzone {
-        margin: 16px;
-        border: 1.5px dashed var(--border-strong);
-        border-radius: 14px;
-        background: var(--surface-2);
-        padding: 34px 20px 30px;
-        text-align: center;
-        cursor: pointer;
-        transition: border-color .15s ease, background .15s ease;
-      }
-      .dropzone:hover, .dropzone:focus-visible { border-color: var(--accent); outline: none; }
-      .dropzone.dragging { border-color: var(--accent); background: var(--accent-soft); }
-      .dropzone .dz-icon {
-        width: 52px; height: 52px;
-        margin: 0 auto 12px;
-        border-radius: 14px;
-        background: var(--accent-soft);
-        display: flex; align-items: center; justify-content: center;
-        color: var(--accent);
-      }
-      .dropzone .dz-title { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
-      .dropzone .dz-sub { font-size: 13.5px; color: var(--muted); margin: 0; }
-      .dropzone .dz-sub strong { color: var(--accent); font-weight: 600; }
-      .dropzone .dz-formats { font-size: 12.5px; color: var(--faint); margin: 12px 0 0; letter-spacing: 0.01em; }
-
-      /* ---------- Settings ---------- */
-      .settings {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 14px 28px;
-        align-items: center;
-        padding: 4px 20px 18px;
-      }
-      .setting-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-      .setting-label {
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--faint);
-      }
-      .segmented {
-        display: inline-flex;
-        background: var(--seg-bg);
-        border-radius: 10px;
-        padding: 3px;
-        gap: 2px;
-      }
-      .segmented button {
-        border: 0;
-        background: transparent;
-        color: var(--muted);
-        font: inherit;
-        font-size: 13.5px;
-        font-weight: 500;
-        padding: 6px 14px;
-        min-height: 2.25rem;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-      .segmented button[aria-pressed="true"] {
-        background: var(--seg-active);
-        color: var(--text);
-        font-weight: 600;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.14);
-      }
-      .setting-note { font-size: 13px; color: var(--muted); }
-
-      /* ---------- Queue ---------- */
-      .queue-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 14px 20px 10px;
-        border-top: 1px solid var(--border);
-      }
-      .queue-head h2 { font-size: 15px; font-weight: 600; margin: 0; }
-      .queue-head .count { color: var(--faint); font-weight: 500; font-size: 13px; margin-left: 6px; }
-      .queue-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-      .btn {
-        font: inherit;
-        font-size: 13.5px;
-        font-weight: 600;
-        border-radius: 10px;
-        padding: 8px 16px;
-        min-height: 2.5rem;
-        border: 1px solid transparent;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        text-decoration: none;
-        white-space: nowrap;
-      }
-      .btn:disabled { cursor: default; }
-      .btn-primary { background: var(--accent); color: #fff; }
-      .btn-primary:disabled { background: var(--surface-3); color: var(--faint); }
-      .btn-quiet:disabled { color: var(--faint); }
-      .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-      .btn-quiet { background: var(--surface-3); color: var(--text); border-color: var(--border); }
-      .btn-quiet:hover:not(:disabled) { border-color: var(--border-strong); }
-      .btn-small { padding: 6px 12px; min-height: 2.25rem; font-size: 13px; border-radius: 8px; }
-
-      .empty-queue {
-        padding: 8px 20px 22px;
-        color: var(--faint);
-        font-size: 13.5px;
-        text-align: center;
-      }
-
-      ul.queue { list-style: none; margin: 0; padding: 2px 12px 14px; }
-      li.file-row {
-        display: flex;
-        gap: 12px;
-        align-items: flex-start;
-        padding: 12px 8px;
-        border-radius: 12px;
-      }
-      li.file-row + li.file-row { border-top: 1px solid var(--border); }
-      .file-badge {
-        flex: 0 0 auto;
-        width: 40px; height: 40px;
-        border-radius: 10px;
-        background: var(--surface-3);
-        color: var(--muted);
-        display: flex; align-items: center; justify-content: center;
-        margin-top: 1px;
-      }
-      li.file-row.done .file-badge { background: var(--success-soft); color: var(--success); }
-      li.file-row.error .file-badge { background: var(--danger-soft); color: var(--danger); }
-      .file-main { flex: 1 1 auto; min-width: 0; }
-      .file-name {
-        font-size: 14.5px;
-        font-weight: 600;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .file-meta { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
-      .file-error { font-size: 12.5px; color: var(--danger); margin-top: 3px; }
-      .progress {
-        height: 5px;
-        border-radius: 99px;
-        background: var(--track);
-        margin-top: 8px;
-        overflow: hidden;
-        display: none;
-      }
-      .progress > div { height: 100%; width: 0%; background: var(--accent); border-radius: 99px; transition: width .15s ease; }
-      li.file-row.converting .progress { display: block; }
-      .file-side {
-        flex: 0 0 auto;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 6px;
-      }
-      .status-pill {
-        font-size: 11.5px;
-        font-weight: 600;
-        letter-spacing: 0.02em;
-        padding: 3px 9px;
-        border-radius: 99px;
-        background: var(--surface-3);
-        color: var(--muted);
-      }
-      li.file-row.converting .status-pill { background: var(--accent-soft); color: var(--accent); }
-      li.file-row.done .status-pill { background: var(--success-soft); color: var(--success); }
-      li.file-row.error .status-pill { background: var(--danger-soft); color: var(--danger); }
-      .row-actions { display: flex; gap: 6px; align-items: center; }
-      .icon-btn {
-        border: 0;
-        background: transparent;
-        color: var(--faint);
-        width: 36px; height: 36px;
-        min-height: 36px;
-        border-radius: 8px;
-        cursor: pointer;
-        display: inline-flex; align-items: center; justify-content: center;
-        font-size: 17px;
-        line-height: 1;
-      }
-      .icon-btn:hover { background: var(--surface-3); color: var(--text); }
-
-      .footnote {
-        margin: 16px 4px 0;
-        font-size: 13px;
-        color: var(--muted);
-        text-align: center;
-      }
-      .file-input-hidden { display: none; }
-
-      @media (max-width: 560px) {
-        .wrap { padding: 20px 12px 44px; }
-        header.intro h1 { font-size: 24px; }
-        .dropzone { margin: 12px; padding: 28px 14px 24px; }
-        .settings { padding: 2px 14px 14px; }
-        .queue-head { padding: 12px 14px 8px; flex-wrap: wrap; }
-        ul.queue { padding: 2px 6px 10px; }
-        .file-name { white-space: normal; overflow-wrap: anywhere; }
-        .segmented { display: flex; width: 100%; }
-        .segmented button { flex: 1 1 0; padding: 6px 4px; font-size: 13px; white-space: nowrap; }
-        .setting-group { width: 100%; }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="wrap">
-      <a class="home-btn" href="https://scaemrfung.github.io/mr-fung-webgames/" aria-label="Home — back to Fun Playground">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
-        Home
-      </a>
-      <header class="intro">
-        <h1>Convert audio to MP3</h1>
-        <p>Drop in songs, voice memos, or recordings and turn them into MP3 files you can play anywhere. This is the web version — it runs in Safari or Chrome on your Mac (or any device), with no install and nothing uploaded. It is not a native Mac app and does not add a Finder right-click menu.</p>
-      </header>
-
-      <section class="card" aria-label="MP3 converter">
-        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Add audio files: click to browse, or drag and drop files here">
-          <div class="dz-icon" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          </div>
-          <p class="dz-title">Drag &amp; drop audio files here</p>
-          <p class="dz-sub">or <strong>browse your files</strong> to add them</p>
-          <p class="dz-formats">WAV &middot; M4A &middot; AAC &middot; FLAC &middot; OGG &middot; Opus &middot; AIFF &middot; MP3 &middot; WebM</p>
-        </div>
-        <input class="file-input-hidden" type="file" id="fileInput" accept="audio/*,.wav,.m4a,.aac,.flac,.ogg,.oga,.opus,.aif,.aiff,.mp3,.webm,.caf" multiple tabindex="-1" aria-hidden="true" />
-
-        <div class="settings">
-          <div class="setting-group">
-            <span class="setting-label" id="bitrateLabel">MP3 quality</span>
-            <div class="segmented" role="group" aria-labelledby="bitrateLabel" id="bitrateGroup">
-              <button type="button" data-bitrate="128" aria-pressed="false">128 kbps</button>
-              <button type="button" data-bitrate="192" aria-pressed="true">192 kbps</button>
-              <button type="button" data-bitrate="256" aria-pressed="false">256 kbps</button>
-              <button type="button" data-bitrate="320" aria-pressed="false">320 kbps</button>
-            </div>
-          </div>
-          <span class="setting-note">192 is a good balance of size and sound. Output keeps the source&rsquo;s channels and sample rate.</span>
-        </div>
-
-        <div class="queue-head">
-          <h2>Files<span class="count" id="queueCount"></span></h2>
-          <div class="queue-actions">
-            <button class="btn btn-quiet btn-small" id="clearBtn" type="button" disabled>Clear list</button>
-            <button class="btn btn-primary btn-small" id="convertAllBtn" type="button" disabled>Convert all</button>
-          </div>
-        </div>
-
-        <p class="empty-queue" id="emptyQueue">No files yet — add some above to get started.</p>
-        <ul class="queue" id="queueList"></ul>
-      </section>
-
-      <p class="footnote">Finished files download as <em>name</em>.mp3, ready for Music, iTunes, a USB stick, or any player.</p>
+<div class="wrap">
+  <section class="hero">
+    <h1>Audio &amp; video<br><span>to MP3.</span></h1>
+    <p>Convert audio files to MP3, or pull just the sound out of a video. Drop a song, a voice memo, an MP4 lesson, or a screen recording — everything is processed right on your Mac, nothing is uploaded.</p>
+    <div class="wave" aria-hidden="true">
+      <i style="height:12px"></i><i style="height:22px"></i><i style="height:32px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:36px"></i><i style="height:20px"></i><i style="height:30px"></i><i style="height:14px"></i><i style="height:24px"></i><i style="height:34px"></i><i style="height:16px"></i><i style="height:28px"></i><i style="height:12px"></i><i style="height:22px"></i><i style="height:32px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:36px"></i><i style="height:20px"></i><i style="height:30px"></i><i style="height:14px"></i><i style="height:24px"></i><i style="height:34px"></i><i style="height:16px"></i><i style="height:28px"></i><i style="height:12px"></i><i style="height:22px"></i><i style="height:32px"></i><i style="height:18px"></i>
     </div>
+  </section>
 
-    <script>
-      (function () {
-        "use strict";
+  <div class="mode-grid" role="tablist" aria-label="What do you want to do?">
+    <button class="mode-card active" id="modeAll" onclick="setMode('all')">
+      <div class="mode-icon">🎛️</div><span class="pill">Auto-detect</span>
+      <h3>All files — smart mode</h3>
+      <p>Drop any mix of audio and video. Audio converts straight to MP3; video has its audio track extracted to MP3.</p>
+    </button>
+    <button class="mode-card" id="modeVideo" onclick="setMode('video')">
+      <div class="mode-icon">🎬</div><span class="pill">New</span>
+      <h3>Extract audio from video</h3>
+      <p>For MP4, MOV, and WebM videos — lessons, Zoom recordings, and clips. Keeps only the sound, saves as MP3.</p>
+    </button>
+  </div>
 
-        var dropzone = document.getElementById("dropzone");
-        var fileInput = document.getElementById("fileInput");
-        var queueList = document.getElementById("queueList");
-        var emptyQueue = document.getElementById("emptyQueue");
-        var queueCount = document.getElementById("queueCount");
-        var convertAllBtn = document.getElementById("convertAllBtn");
-        var clearBtn = document.getElementById("clearBtn");
-        var bitrateGroup = document.getElementById("bitrateGroup");
+  <div class="dropzone" id="dropzone">
+    <h2 id="dropTitle">Drop audio or video files here</h2>
+    <p id="dropSub">Audio files convert to MP3. Video files give you just the audio as MP3 — perfect for turning a video lesson or song video into something you can listen to anywhere.</p>
+    <div class="drop-actions">
+      <label class="btn btn-accent" for="fileInput">Browse files</label>
+      <button class="btn btn-ghost" onclick="document.getElementById('fileInput').click()">Add more</button>
+    </div>
+    <input class="file-input" id="fileInput" type="file" multiple accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.aiff,.aif,.mp4,.mov,.webm,.mkv,.m4v">
+    <div class="formats">AUDIO: MP3 · WAV · M4A · AAC · FLAC · OGG · OPUS · AIFF &nbsp;—&nbsp; VIDEO: MP4 · MOV · WEBM · M4V</div>
+  </div>
 
-        var bitrate = 192;
-        var items = []; // {id, file, status, mp3Url, mp3Name, errorMsg, els}
-        var nextId = 1;
-        var converting = false;
+  <div class="controls">
+    <div>
+      <label>MP3 quality</label>
+      <div class="bitrates" id="bitrates">
+        <button data-br="128">128 kbps</button>
+        <button data-br="192" class="active">192 kbps</button>
+        <button data-br="256">256 kbps</button>
+        <button data-br="320">320 kbps</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" id="clearBtn" onclick="clearAll()">Clear list</button>
+      <button class="btn btn-accent" id="convertAllBtn" onclick="convertAll()">Convert / Extract all →</button>
+    </div>
+  </div>
 
-        var LAME_RATES = [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000];
+  <div class="list-head"><h2>Your files</h2><span id="countLabel">No files yet</span></div>
+  <div id="fileListWrap">
+    <div class="empty" id="emptyState">No files yet — drop an audio file to convert it, or a video to extract its audio.</div>
+    <div class="file-list" id="fileList"></div>
+  </div>
 
-        /* ---------------- helpers ---------------- */
+  <div class="how">
+    <div><b>1</b><h4>Add files</h4><p>Drag in songs, memos, or videos. Video files get a 🎬 badge so you know they'll be extracted, not converted frame-by-frame.</p></div>
+    <div><b>2</b><h4>Pick quality &amp; convert</h4><p>192 kbps is a great balance for most listening. Use 320 kbps for music you want to keep at best quality.</p></div>
+    <div><b>3</b><h4>Download your MP3s</h4><p>Each finished file gets its own Download button. Video extractions are named <em>video-name.mp3</em> so you can find them easily.</p></div>
+  </div>
 
-        function formatBytes(bytes) {
-          if (bytes === 0) return "0 KB";
-          var units = ["B", "KB", "MB", "GB"];
-          var i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-          var v = bytes / Math.pow(1024, i);
-          return (i === 0 ? v : v.toFixed(v >= 100 ? 0 : 1)) + " " + units[i];
-        }
+  <div class="note"><strong>About video extraction:</strong> This pulls the existing audio track out of MP4 / MOV / WebM videos and re-encodes it as MP3 in your browser. If a video has no audio, or uses a codec your browser can't decode, you'll see a clear error on that file — try converting it in QuickTime or VLC first. Large videos (over ~200 MB) may take a while and use a lot of memory. <strong>Privacy:</strong> files never leave your device.</div>
+  <p style="text-align:center;color:var(--muted2);font-size:12px;margin-top:18px">Web version — works in Safari &amp; Chrome on Mac, Chromebook, and phone. No Finder right-click menu; for that you'd need a native Mac app.</p>
+</div>
 
-        function formatDuration(sec) {
-          if (!isFinite(sec) || sec == null) return "";
-          sec = Math.round(sec);
-          var m = Math.floor(sec / 60);
-          var s = sec % 60;
-          return m + ":" + (s < 10 ? "0" : "") + s;
-        }
+<div class="toast" id="toast"></div>
 
-        function extOf(name) {
-          var m = /\.([^.]+)$/.exec(name || "");
-          return m ? m[1].toUpperCase() : "AUDIO";
-        }
+<script>
+let bitrate = 192;
+let mode = 'all'; // all | video
+let items = [];
+let idCounter = 1;
+let audioCtx = null;
 
-        function baseName(name) {
-          return (name || "audio").replace(/\.[^.]+$/, "");
-        }
+function getCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
+function setMode(m){
+  mode=m;
+  document.getElementById('modeAll').classList.toggle('active', m==='all');
+  document.getElementById('modeVideo').classList.toggle('active', m==='video');
+  const title=document.getElementById('dropTitle');
+  const sub=document.getElementById('dropSub');
+  const input=document.getElementById('fileInput');
+  if(m==='video'){
+    title.textContent='Drop video files to extract audio';
+    sub.textContent='Best for MP4, MOV, and WebM — lesson videos, recordings, and music videos. Only the sound is kept, saved as an MP3 you can play anywhere.';
+    input.setAttribute('accept','video/*,.mp4,.mov,.webm,.m4v');
+  }else{
+    title.textContent='Drop audio or video files here';
+    sub.textContent='Audio files convert to MP3. Video files give you just the audio as MP3 — perfect for turning a video lesson or song video into something you can listen to anywhere.';
+    input.setAttribute('accept','audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.aiff,.aif,.mp4,.mov,.webm,.mkv,.m4v');
+  }
+}
+document.querySelectorAll('#bitrates button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#bitrates button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); bitrate=parseInt(b.dataset.br,10);
+  });
+});
 
-        function yieldToUI() {
-          return new Promise(function (resolve) { setTimeout(resolve, 0); });
-        }
+const dropzone=document.getElementById('dropzone');
+const fileInput=document.getElementById('fileInput');
+['dragenter','dragover'].forEach(ev=>dropzone.addEventListener(ev,e=>{e.preventDefault();dropzone.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>dropzone.addEventListener(ev,e=>{e.preventDefault();dropzone.classList.remove('drag')}));
+dropzone.addEventListener('drop',e=>{ handleFiles(e.dataTransfer.files); });
+fileInput.addEventListener('change',()=>{ handleFiles(fileInput.files); fileInput.value=''; });
 
-        /* ---------------- queue UI ---------------- */
+function isVideoFile(file){
+  if(file.type && file.type.startsWith('video/')) return true;
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  return ['mp4','mov','webm','mkv','m4v','avi'].includes(ext);
+}
+function formatSize(bytes){
+  if(bytes<1024) return bytes+' B';
+  if(bytes<1024*1024) return (bytes/1024).toFixed(1)+' KB';
+  return (bytes/(1024*1024)).toFixed(1)+' MB';
+}
+function formatTime(sec){
+  if(!isFinite(sec)||sec==null) return '';
+  const m=Math.floor(sec/60), s=Math.floor(sec%60);
+  return m+':'+String(s).padStart(2,'0');
+}
+function baseName(name){ return name.replace(/\.[^.]+$/,''); }
 
-        function refreshChrome() {
-          var n = items.length;
-          queueCount.textContent = n ? "— " + n + (n === 1 ? " file" : " files") : "";
-          emptyQueue.style.display = n ? "none" : "block";
-          var anyReady = items.some(function (it) { return it.status === "ready" || it.status === "error"; });
-          convertAllBtn.disabled = converting || !anyReady;
-          clearBtn.disabled = converting || n === 0;
-        }
+async function getVideoThumb(file){
+  return new Promise(resolve=>{
+    try{
+      const url=URL.createObjectURL(file);
+      const v=document.createElement('video');
+      v.muted=true; v.playsInline=true; v.preload='metadata'; v.src=url;
+      v.addEventListener('loadeddata',()=>{
+        v.currentTime=Math.min(1, (v.duration||2)/3);
+      });
+      v.addEventListener('seeked',()=>{
+        try{
+          const c=document.createElement('canvas'); c.width=112; c.height=112;
+          const ctx=c.getContext('2d');
+          // cover crop
+          const vw=v.videoWidth||16, vh=v.videoHeight||9;
+          const scale=Math.max(c.width/vw, c.height/vh);
+          const w=vw*scale, h=vh*scale;
+          ctx.drawImage(v,(c.width-w)/2,(c.height-h)/2,w,h);
+          const dur=v.duration;
+          URL.revokeObjectURL(url);
+          resolve({thumb:c.toDataURL('image/jpeg',0.7), duration:dur});
+        }catch(e){ URL.revokeObjectURL(url); resolve({thumb:null,duration:v.duration}); }
+      });
+      v.addEventListener('error',()=>{ URL.revokeObjectURL(url); resolve({thumb:null,duration:null}); });
+      setTimeout(()=>resolve({thumb:null,duration:null}),3500);
+    }catch(e){ resolve({thumb:null,duration:null}); }
+  });
+}
+async function getAudioDuration(file){
+  return new Promise(resolve=>{
+    try{
+      const url=URL.createObjectURL(file);
+      const a=new Audio(); a.preload='metadata'; a.src=url;
+      a.addEventListener('loadedmetadata',()=>{ const d=a.duration; URL.revokeObjectURL(url); resolve(d); });
+      a.addEventListener('error',()=>{ URL.revokeObjectURL(url); resolve(null); });
+      setTimeout(()=>resolve(null),2500);
+    }catch(e){ resolve(null); }
+  });
+}
 
-        function setStatus(item, status, label) {
-          item.status = status;
-          item.els.row.className = "file-row" + (status === "ready" ? "" : " " + status);
-          item.els.pill.textContent = label;
-          item.els.convertBtn.style.display = (status === "ready" || status === "error") ? "" : "none";
-          item.els.convertBtn.textContent = status === "error" ? "Retry" : "Convert";
-          item.els.downloadBtn.style.display = status === "done" ? "" : "none";
-          refreshChrome();
-        }
+async function handleFiles(fileList){
+  const files=Array.from(fileList||[]);
+  if(!files.length) return;
+  let added=0;
+  for(const file of files){
+    const video=isVideoFile(file);
+    if(mode==='video' && !video){
+      showToast('"'+file.name+'" is not a video — switch to All files to convert audio.');
+      continue;
+    }
+    const item={ id:idCounter++, file, isVideo:video, status:'ready', progress:0, mp3Url:null, mp3Blob:null, error:null, duration:null, thumb:null };
+    items.push(item); added++;
+    // enrich async
+    if(video){ getVideoThumb(file).then(r=>{ item.thumb=r.thumb; item.duration=r.duration; render(); }); }
+    else { getAudioDuration(file).then(d=>{ item.duration=d; render(); }); }
+  }
+  if(added) showToast(added===1?'1 file added':' '+added+' files added');
+  render();
+}
 
-        function addFiles(fileList) {
-          var added = 0;
-          Array.prototype.forEach.call(fileList, function (file) {
-            var looksAudio = (file.type && file.type.indexOf("audio") === 0) ||
-              /\.(wav|m4a|aac|flac|ogg|oga|opus|aif|aiff|mp3|webm|caf|mp4)$/i.test(file.name);
-            if (!looksAudio) return;
-            added++;
-            var item = {
-              id: nextId++,
-              file: file,
-              status: "ready",
-              mp3Url: null,
-              mp3Name: baseName(file.name) + ".mp3",
-              errorMsg: ""
-            };
+function render(){
+  const list=document.getElementById('fileList');
+  const empty=document.getElementById('emptyState');
+  const count=document.getElementById('countLabel');
+  if(!items.length){ empty.style.display='block'; list.innerHTML=''; count.textContent='No files yet'; return; }
+  empty.style.display='none';
+  const vCount=items.filter(i=>i.isVideo).length;
+  const aCount=items.length-vCount;
+  count.textContent = items.length+' file'+(items.length>1?'s':'') + (vCount? ' • '+vCount+' video':'') + (aCount&&vCount? ' • '+aCount+' audio':'');
+  list.innerHTML = items.map(item=>{
+    const actionLabel = item.isVideo ? 'Extract audio' : 'Convert to MP3';
+    let statusHtml='';
+    if(item.status==='done') statusHtml='<div class="status done">✓ Done — ready to download</div>';
+    else if(item.status==='error') statusHtml='<div class="status error">⚠ '+(item.error||'Could not process this file')+'</div>';
+    else if(item.status==='working') statusHtml='<div class="status working">'+(item.isVideo?'Extracting audio…':'Converting…')+' '+Math.round(item.progress)+'%</div>';
+    else statusHtml='<div class="status" style="color:var(--muted)">Ready</div>';
+    const thumbHtml = item.thumb ? '<img src="'+item.thumb+'" alt="">' : (item.isVideo ? '🎬' : '🎵');
+    const thumbClass = item.isVideo && !item.thumb ? 'thumb video' : 'thumb';
+    let actions='';
+    if(item.status==='done' && item.mp3Url){
+      actions = '<a class="btn btn-accent btn-sm" href="'+item.mp3Url+'" download="'+baseName(item.file.name)+'.mp3">↓ Download MP3</a><button class="icon-btn" onclick="removeItem('+item.id+')" aria-label="Remove">✕</button>';
+    } else if(item.status==='working'){
+      actions = '<button class="btn btn-ghost btn-sm" disabled>Working…</button>';
+    } else {
+      actions = '<button class="btn '+(item.isVideo?'btn-accent':'btn-primary')+' btn-sm" onclick="convertItemById('+item.id+')">'+actionLabel+'</button><button class="icon-btn" onclick="removeItem('+item.id+')" aria-label="Remove">✕</button>';
+    }
+    return '<div class="file-item '+(item.status==='working'?'converting':'')+'" id="item-'+item.id+'">'
+      + '<div class="'+thumbClass+'">'+thumbHtml+'</div>'
+      + '<div class="file-meta"><div class="file-name" title="'+escapeHtml(item.file.name)+'">'+escapeHtml(item.file.name)+'</div>'
+      + '<div class="file-sub"><span class="tag '+(item.isVideo?'video':'audio')+'">'+(item.isVideo?'Video → MP3':'Audio → MP3')+'</span><span>'+formatSize(item.file.size)+'</span>'+(item.duration?'<span>'+formatTime(item.duration)+'</span>':'')+(item.file.type?'<span>'+escapeHtml(item.file.type)+'</span>':'')+'</div>'
+      + '<div class="progress"><i style="width:'+item.progress+'%"></i></div>'+statusHtml+'</div>'
+      + '<div class="file-actions">'+actions+'</div></div>';
+  }).join('');
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function removeItem(id){
+  const it=items.find(x=>x.id===id);
+  if(it && it.mp3Url) URL.revokeObjectURL(it.mp3Url);
+  items=items.filter(x=>x.id!==id); render();
+}
+function clearAll(){
+  items.forEach(it=>{ if(it.mp3Url) URL.revokeObjectURL(it.mp3Url); });
+  items=[]; render();
+}
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600);
+}
 
-            var li = document.createElement("li");
-            li.className = "file-row";
+// Encoding
+function floatTo16BitPCM(input){
+  const out=new Int16Array(input.length);
+  for(let i=0;i<input.length;i++){ const s=Math.max(-1,Math.min(1,input[i])); out[i]= s<0 ? s*0x8000 : s*0x7FFF; }
+  return out;
+}
+async function convertItemById(id){
+  const item=items.find(x=>x.id===id); if(!item) return;
+  await convertItem(item);
+}
+async function convertAll(){
+  for(const item of items){
+    if(item.status==='done') continue;
+    await convertItem(item);
+  }
+}
+async function convertItem(item){
+  if(typeof lamejs==='undefined' || !lamejs.Mp3Encoder){
+    item.status='error'; item.error='MP3 encoder failed to load — check your connection and reload.'; render(); return;
+  }
+  item.status='working'; item.progress=2; item.error=null; render();
+  try{
+    const arrayBuffer=await item.file.arrayBuffer();
+    const ctx=getCtx();
+    let audioBuffer;
+    try{
+      audioBuffer=await ctx.decodeAudioData(arrayBuffer.slice(0));
+    }catch(e){
+      // Some browsers need a fresh context / copy
+      const ctx2=new (window.AudioContext||window.webkitAudioContext)();
+      audioBuffer=await ctx2.decodeAudioData(arrayBuffer.slice(0));
+    }
+    if(!audioBuffer || audioBuffer.duration===0) throw new Error('No audio track found in this file.');
+    item.duration=audioBuffer.duration;
+    item.progress=12; render();
 
-            var badge = document.createElement("div");
-            badge.className = "file-badge";
-            badge.setAttribute("aria-hidden", "true");
-            badge.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    const numCh = Math.min(2, audioBuffer.numberOfChannels);
+    const sampleRate=audioBuffer.sampleRate;
+    const left = audioBuffer.getChannelData(0);
+    const right = numCh>1 ? audioBuffer.getChannelData(1) : null;
+    const left16=floatTo16BitPCM(left);
+    const right16= right ? floatTo16BitPCM(right) : null;
 
-            var main = document.createElement("div");
-            main.className = "file-main";
-            var nameEl = document.createElement("div");
-            nameEl.className = "file-name";
-            nameEl.textContent = file.name;
-            nameEl.title = file.name;
-            var metaEl = document.createElement("div");
-            metaEl.className = "file-meta";
-            metaEl.textContent = extOf(file.name) + " · " + formatBytes(file.size);
-            var errEl = document.createElement("div");
-            errEl.className = "file-error";
-            errEl.style.display = "none";
-            var progress = document.createElement("div");
-            progress.className = "progress";
-            var progressBar = document.createElement("div");
-            progress.appendChild(progressBar);
-            main.appendChild(nameEl);
-            main.appendChild(metaEl);
-            main.appendChild(errEl);
-            main.appendChild(progress);
+    const encoder=new lamejs.Mp3Encoder(numCh, sampleRate, bitrate);
+    const chunks=[];
+    const blockSize=1152;
+    const total=left16.length;
+    for(let i=0;i<total;i+=blockSize){
+      const lChunk=left16.subarray(i,i+blockSize);
+      let mp3buf;
+      if(numCh===2 && right16){
+        const rChunk=right16.subarray(i,i+blockSize);
+        mp3buf=encoder.encodeBuffer(lChunk, rChunk);
+      }else{
+        mp3buf=encoder.encodeBuffer(lChunk);
+      }
+      if(mp3buf.length>0) chunks.push(new Int8Array(mp3buf));
+      if(i % (blockSize*40)===0){
+        item.progress=12 + Math.min(83, (i/total)*83);
+        render();
+        await new Promise(r=>setTimeout(r,0));
+      }
+    }
+    const end=encoder.flush();
+    if(end.length>0) chunks.push(new Int8Array(end));
+    const blob=new Blob(chunks,{type:'audio/mpeg'});
+    if(item.mp3Url) URL.revokeObjectURL(item.mp3Url);
+    item.mp3Blob=blob; item.mp3Url=URL.createObjectURL(blob);
+    item.progress=100; item.status='done'; render();
+    showToast((item.isVideo?'Audio extracted: ':'Converted: ')+baseName(item.file.name)+'.mp3');
+  }catch(err){
+    console.error(err);
+    item.status='error';
+    if(item.isVideo){
+      item.error='Could not extract audio — this video\'s codec may not be supported in the browser, or it has no audio track. Try an MP4 (H.264 + AAC) version.';
+    }else{
+      item.error='Could not convert this file — format may not be supported in this browser.';
+    }
+    render();
+  }
+}
 
-            var side = document.createElement("div");
-            side.className = "file-side";
-            var pill = document.createElement("span");
-            pill.className = "status-pill";
-            pill.textContent = "Ready";
-            var actions = document.createElement("div");
-            actions.className = "row-actions";
-
-            var convertBtn = document.createElement("button");
-            convertBtn.type = "button";
-            convertBtn.className = "btn btn-primary btn-small";
-            convertBtn.textContent = "Convert";
-
-            var downloadBtn = document.createElement("a");
-            downloadBtn.className = "btn btn-primary btn-small";
-            downloadBtn.textContent = "Download MP3";
-            downloadBtn.style.display = "none";
-
-            var removeBtn = document.createElement("button");
-            removeBtn.type = "button";
-            removeBtn.className = "icon-btn";
-            removeBtn.setAttribute("aria-label", "Remove " + file.name);
-            removeBtn.innerHTML = "&times;";
-
-            actions.appendChild(convertBtn);
-            actions.appendChild(downloadBtn);
-            actions.appendChild(removeBtn);
-            side.appendChild(pill);
-            side.appendChild(actions);
-
-            li.appendChild(badge);
-            li.appendChild(main);
-            li.appendChild(side);
-            queueList.appendChild(li);
-
-            item.els = {
-              row: li, pill: pill, meta: metaEl, err: errEl,
-              progressBar: progressBar, convertBtn: convertBtn,
-              downloadBtn: downloadBtn, removeBtn: removeBtn
-            };
-            items.push(item);
-
-            convertBtn.addEventListener("click", function () { convertOne(item); });
-            removeBtn.addEventListener("click", function () { removeItem(item); });
-
-            // Best-effort duration via metadata (cheap, no full decode).
-            try {
-              var probeUrl = URL.createObjectURL(file);
-              var probe = new Audio();
-              probe.preload = "metadata";
-              probe.addEventListener("loadedmetadata", function () {
-                var d = formatDuration(probe.duration);
-                if (d) item.els.meta.textContent = extOf(file.name) + " · " + formatBytes(file.size) + " · " + d;
-                URL.revokeObjectURL(probeUrl);
-              });
-              probe.addEventListener("error", function () { URL.revokeObjectURL(probeUrl); });
-              probe.src = probeUrl;
-            } catch (e) { /* duration is optional */ }
-          });
-          if (added) refreshChrome();
-        }
-
-        function removeItem(item) {
-          if (item.mp3Url) URL.revokeObjectURL(item.mp3Url);
-          item.els.row.remove();
-          items = items.filter(function (it) { return it !== item; });
-          refreshChrome();
-        }
-
-        /* ---------------- conversion ---------------- */
-
-        function floatTo16(floatArr, start, len) {
-          var out = new Int16Array(len);
-          for (var i = 0; i < len; i++) {
-            var s = Math.max(-1, Math.min(1, floatArr[start + i]));
-            out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
-          }
-          return out;
-        }
-
-        function decodeFile(file) {
-          return file.arrayBuffer().then(function (ab) {
-            var AC = window.AudioContext || window.webkitAudioContext;
-            var ctx = new AC();
-            return ctx.decodeAudioData(ab.slice(0)).then(function (decoded) {
-              return ctx.close().then(function () { return decoded; }, function () { return decoded; });
-            }, function (err) {
-              ctx.close();
-              throw err;
-            });
-          });
-        }
-
-        function ensureSupportedRate(decoded) {
-          if (LAME_RATES.indexOf(decoded.sampleRate) !== -1) return Promise.resolve(decoded);
-          var target = 44100;
-          var frames = Math.max(1, Math.ceil(decoded.duration * target));
-          var off = new OfflineAudioContext(2, frames, target);
-          var src = off.createBufferSource();
-          src.buffer = decoded;
-          src.connect(off.destination);
-          src.start();
-          return off.startRendering();
-        }
-
-        function encodeToMp3(buffer, kbps, onProgress) {
-          return new Promise(function (resolve, reject) {
-            try {
-              if (typeof lamejs === "undefined" || !lamejs.Mp3Encoder) {
-                reject(new Error("The MP3 encoder didn't load — check your connection and try again."));
-                return;
-              }
-              var channels = buffer.numberOfChannels >= 2 ? 2 : 1;
-              var left = buffer.getChannelData(0);
-              var right = channels === 2 ? buffer.getChannelData(1) : null;
-              var encoder = new lamejs.Mp3Encoder(channels, buffer.sampleRate, kbps);
-              var parts = [];
-              var block = 1152;
-              var total = left.length;
-              var i = 0;
-
-              function step() {
-                var stepsThisTick = 0;
-                while (i < total && stepsThisTick < 256) {
-                  var len = Math.min(block, total - i);
-                  var l16 = floatTo16(left, i, len);
-                  var data;
-                  if (right) {
-                    data = encoder.encodeBuffer(l16, floatTo16(right, i, len));
-                  } else {
-                    data = encoder.encodeBuffer(l16);
-                  }
-                  if (data.length > 0) parts.push(new Int8Array(data));
-                  i += block;
-                  stepsThisTick++;
-                }
-                onProgress(Math.min(1, i / total));
-                if (i < total) {
-                  setTimeout(step, 0);
-                } else {
-                  var end = encoder.flush();
-                  if (end.length > 0) parts.push(new Int8Array(end));
-                  resolve(new Blob(parts, { type: "audio/mpeg" }));
-                }
-              }
-              step();
-            } catch (err) {
-              reject(err);
-            }
-          });
-        }
-
-        function convertOne(item) {
-          if (converting || item.status === "converting" || item.status === "done") {
-            return Promise.resolve();
-          }
-          converting = true;
-          item.els.err.style.display = "none";
-          setStatus(item, "converting", "Converting…");
-          item.els.progressBar.style.width = "0%";
-          refreshChrome();
-
-          return decodeFile(item.file)
-            .then(ensureSupportedRate)
-            .then(function (buffer) {
-              return encodeToMp3(buffer, bitrate, function (p) {
-                item.els.progressBar.style.width = Math.round(p * 100) + "%";
-              });
-            })
-            .then(function (blob) {
-              if (item.mp3Url) URL.revokeObjectURL(item.mp3Url);
-              item.mp3Url = URL.createObjectURL(blob);
-              item.els.downloadBtn.href = item.mp3Url;
-              item.els.downloadBtn.setAttribute("download", item.mp3Name);
-              item.els.meta.textContent = item.els.meta.textContent + " → MP3 · " + formatBytes(blob.size);
-              setStatus(item, "done", "Done");
-            })
-            .catch(function (err) {
-              item.els.err.textContent = "Couldn't convert this file" + (err && err.message ? " — " + err.message : ". This format may not be supported by your browser.");
-              item.els.err.style.display = "block";
-              setStatus(item, "error", "Error");
-            })
-            .then(function () {
-              converting = false;
-              refreshChrome();
-            });
-        }
-
-        function convertAll() {
-          var pending = items.filter(function (it) { return it.status === "ready" || it.status === "error"; });
-          var chain = Promise.resolve();
-          pending.forEach(function (item) {
-            chain = chain.then(function () { return convertOne(item); });
-          });
-          return chain;
-        }
-
-        /* ---------------- events ---------------- */
-
-        dropzone.addEventListener("click", function () { fileInput.click(); });
-        dropzone.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
-        });
-        fileInput.addEventListener("change", function () {
-          addFiles(fileInput.files);
-          fileInput.value = "";
-        });
-
-        ["dragenter", "dragover"].forEach(function (evt) {
-          dropzone.addEventListener(evt, function (e) {
-            e.preventDefault();
-            dropzone.classList.add("dragging");
-          });
-        });
-        ["dragleave", "drop"].forEach(function (evt) {
-          dropzone.addEventListener(evt, function (e) {
-            e.preventDefault();
-            dropzone.classList.remove("dragging");
-          });
-        });
-        dropzone.addEventListener("drop", function (e) {
-          if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
-        });
-        // Dropping anywhere else on the page shouldn't navigate away.
-        ["dragover", "drop"].forEach(function (evt) {
-          document.addEventListener(evt, function (e) { e.preventDefault(); });
-        });
-
-        bitrateGroup.addEventListener("click", function (e) {
-          var btn = e.target.closest("button[data-bitrate]");
-          if (!btn) return;
-          bitrate = parseInt(btn.getAttribute("data-bitrate"), 10) || 192;
-          Array.prototype.forEach.call(bitrateGroup.querySelectorAll("button"), function (b) {
-            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
-          });
-        });
-
-        convertAllBtn.addEventListener("click", convertAll);
-        clearBtn.addEventListener("click", function () {
-          items.slice().forEach(removeItem);
-          refreshChrome();
-        });
-
-        refreshChrome();
-      })();
-    </script>
-  </body>
+render();
+</script>
+</body>
 </html>
