@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>MP3 Converter — Audio & Video to MP3</title>
+<title>MP3 Converter — Audio & Video to MP3 + Transcribe</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -38,14 +38,24 @@ button,select{font-family:inherit}
 .wave i{display:block;width:4px;background:var(--accent);border-radius:999px;opacity:.9}
 .wave i:nth-child(3n){background:#FDBA74}.wave i:nth-child(4n){opacity:.45;height:14px!important}.wave i:nth-child(5n){height:28px!important}
 
-.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
-@media(max-width:640px){.mode-grid{grid-template-columns:1fr}}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+@media(max-width:760px){.mode-grid{grid-template-columns:1fr}}
 .mode-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:left;cursor:pointer;transition:.15s;position:relative}
 .mode-card.active{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)}
 .mode-card h3{margin:10px 0 6px;font-size:16px;letter-spacing:-.02em}
 .mode-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
 .mode-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:22px}
 .mode-card .pill{position:absolute;top:14px;right:14px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--surface2);border:1px solid var(--border);padding:4px 7px;border-radius:999px;color:var(--muted)}
+
+.transcribe-info{display:none;background:var(--accent-soft);border:1px solid #FED7AA;border-radius:var(--radius);padding:16px 18px;margin:0 0 18px}
+@media(prefers-color-scheme:dark){.transcribe-info{border-color:#7C2D12}}
+.transcribe-info.show{display:block}
+.transcribe-info h3{margin:0 0 6px;font-size:15px}
+.transcribe-info p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+.transcribe-info ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:13.5px;line-height:1.65}
+.transcribe-info ul strong{color:var(--text)}
+.model-status{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--accent-dark)}
+@media(prefers-color-scheme:dark){.model-status{color:var(--accent)}}
 
 .dropzone{margin-top:6px;background:var(--surface);border:2px dashed var(--border2);border-radius:22px;padding:28px 20px;text-align:center;transition:.15s}
 .dropzone.drag{border-color:var(--accent);background:var(--accent-soft)}
@@ -57,6 +67,8 @@ button,select{font-family:inherit}
 .btn-accent{background:var(--accent);color:white}
 .btn-accent:hover{background:var(--accent-dark)}
 .btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn-outline-accent{background:var(--surface);color:var(--accent-dark);border:1px solid var(--accent)}
+@media(prefers-color-scheme:dark){.btn-outline-accent{color:var(--accent)}}
 .btn-sm{min-height:36px;padding:0 14px;font-size:13px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .file-input{display:none}
@@ -71,7 +83,7 @@ button,select{font-family:inherit}
 .list-head span{color:var(--muted);font-size:13px}
 .empty{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:22px;text-align:center;color:var(--muted);font-size:14px}
 .file-list{display:grid;gap:10px}
-.file-item{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center}
+.file-item{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:start}
 @media(max-width:560px){.file-item{grid-template-columns:48px 1fr} .file-actions{grid-column:1/-1;justify-content:flex-start}}
 .thumb{width:56px;height:56px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;overflow:hidden;border:1px solid var(--border);font-size:22px;flex-shrink:0}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -85,10 +97,19 @@ button,select{font-family:inherit}
 .progress{height:6px;background:var(--border);border-radius:999px;overflow:hidden;margin-top:10px;display:none}
 .progress i{display:block;height:100%;background:var(--accent);width:0%;transition:width .2s}
 .file-item.converting .progress{display:block}
+.file-item.transcribing .t-progress{display:block}
+.t-progress{height:6px;background:var(--border);border-radius:999px;overflow:hidden;margin-top:10px;display:none}
+.t-progress i{display:block;height:100%;background:var(--accent);width:0%;transition:width .25s}
 .status{font-size:12px;font-weight:700;margin-top:6px}
 .status.done{color:var(--green)}.status.error{color:var(--red)}.status.working{color:var(--accent)}
 .file-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.icon-btn{width:36px;height:36px;border-radius:999px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:grid;place-items:center;font-size:16px}
+.icon-btn{width:36px;height:36px;border-radius:999px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:grid;place-items:center;font-size:16px;color:var(--text)}
+.transcript-wrap{grid-column:1/-1;border-top:1px solid var(--border);padding-top:12px}
+.transcript-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.transcript-head b{font-size:13px;letter-spacing:.02em}
+.transcript-head span{font-size:12px;color:var(--muted)}
+.transcript-text{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto;color:var(--text)}
+.transcript-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .how{margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 @media(max-width:700px){.how{grid-template-columns:1fr}}
 .how div{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px}
@@ -108,8 +129,8 @@ button,select{font-family:inherit}
 
 <div class="wrap">
   <section class="hero">
-    <h1>Audio &amp; video<br><span>to MP3.</span></h1>
-    <p>Convert audio files to MP3, or pull just the sound out of a video. Drop a song, a voice memo, an MP4 lesson, or a screen recording — everything is processed right on your Mac, nothing is uploaded.</p>
+    <h1>Audio &amp; video<br><span>to MP3 — and text.</span></h1>
+    <p>Convert audio files to MP3, pull just the sound out of a video, or transcribe spoken words to text. Drop a song, a voice memo, an MP4 lesson, or a screen recording — everything is processed right on your device, nothing is uploaded.</p>
     <div class="wave" aria-hidden="true">
       <i style="height:12px"></i><i style="height:22px"></i><i style="height:32px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:36px"></i><i style="height:20px"></i><i style="height:30px"></i><i style="height:14px"></i><i style="height:24px"></i><i style="height:34px"></i><i style="height:16px"></i><i style="height:28px"></i><i style="height:12px"></i><i style="height:22px"></i><i style="height:32px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:36px"></i><i style="height:20px"></i><i style="height:30px"></i><i style="height:14px"></i><i style="height:24px"></i><i style="height:34px"></i><i style="height:16px"></i><i style="height:28px"></i><i style="height:12px"></i><i style="height:22px"></i><i style="height:32px"></i><i style="height:18px"></i>
     </div>
@@ -122,10 +143,26 @@ button,select{font-family:inherit}
       <p>Drop any mix of audio and video. Audio converts straight to MP3; video has its audio track extracted to MP3.</p>
     </button>
     <button class="mode-card" id="modeVideo" onclick="setMode('video')">
-      <div class="mode-icon">🎬</div><span class="pill">New</span>
+      <div class="mode-icon">🎬</div><span class="pill">Extract</span>
       <h3>Extract audio from video</h3>
       <p>For MP4, MOV, and WebM videos — lessons, Zoom recordings, and clips. Keeps only the sound, saves as MP3.</p>
     </button>
+    <button class="mode-card" id="modeTranscribe" onclick="setMode('transcribe')">
+      <div class="mode-icon">📝</div><span class="pill">New</span>
+      <h3>Transcribe to text</h3>
+      <p>Turn spoken words in an audio file — or in a video's audio track — into text you can copy or download as .txt or .srt subtitles.</p>
+    </button>
+  </div>
+
+  <div class="transcribe-info" id="transcribeInfo" aria-live="polite">
+    <h3>📝 Transcribe — on-device Whisper</h3>
+    <p>Transcription runs entirely on your device with the Whisper Tiny speech model — your audio is never uploaded. Add a file below, then tap <strong>Transcribe</strong> on it (or Transcribe all).</p>
+    <ul>
+      <li><strong>First use downloads the model (~70–150 MB).</strong> After that it's cached in your browser, so later transcriptions start right away — no repeat download.</li>
+      <li><strong>Longer files take longer.</strong> Transcription runs locally, so a few minutes of speech can take a while, and a long recording will take noticeably longer. Keep the tab open while it runs.</li>
+      <li><strong>Speech works best.</strong> Spoken words — lessons, memos, meetings, sermons — transcribe well. Sung lyrics are less accurate: singing, overlapping voices, and loud background music will produce mistakes.</li>
+    </ul>
+    <div class="model-status" id="modelStatus">Speech model: not downloaded yet — it will download the first time you transcribe.</div>
   </div>
 
   <div class="dropzone" id="dropzone">
@@ -151,22 +188,24 @@ button,select{font-family:inherit}
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn btn-ghost btn-sm" id="clearBtn" onclick="clearAll()">Clear list</button>
+      <button class="btn btn-outline-accent btn-sm" id="transcribeAllBtn" onclick="transcribeAll()">📝 Transcribe all</button>
       <button class="btn btn-accent" id="convertAllBtn" onclick="convertAll()">Convert / Extract all →</button>
     </div>
   </div>
 
   <div class="list-head"><h2>Your files</h2><span id="countLabel">No files yet</span></div>
   <div id="fileListWrap">
-    <div class="empty" id="emptyState">No files yet — drop an audio file to convert it, or a video to extract its audio.</div>
+    <div class="empty" id="emptyState">No files yet — drop an audio file to convert or transcribe it, or a video to extract its audio or transcribe its speech.</div>
     <div class="file-list" id="fileList"></div>
   </div>
 
   <div class="how">
-    <div><b>1</b><h4>Add files</h4><p>Drag in songs, memos, or videos. Video files get a 🎬 badge so you know they'll be extracted, not converted frame-by-frame.</p></div>
-    <div><b>2</b><h4>Pick quality &amp; convert</h4><p>192 kbps is a great balance for most listening. Use 320 kbps for music you want to keep at best quality.</p></div>
-    <div><b>3</b><h4>Download your MP3s</h4><p>Each finished file gets its own Download button. Video extractions are named <em>video-name.mp3</em> so you can find them easily.</p></div>
+    <div><b>1</b><h4>Add files</h4><p>Drag in songs, memos, lessons, or videos. Video files get a 🎬 badge — their audio track is what gets converted or transcribed.</p></div>
+    <div><b>2</b><h4>Convert, extract, or transcribe</h4><p>Pick an MP3 quality and convert, or tap Transcribe on any file to turn its spoken words into text, right on your device.</p></div>
+    <div><b>3</b><h4>Download or copy</h4><p>Download each MP3 on its own, and for transcripts use Copy, or download the text as a .txt file or .srt subtitles with timestamps.</p></div>
   </div>
 
+  <div class="note"><strong>About transcription:</strong> Transcription uses the Whisper Tiny speech model running on-device in your browser (via Transformers.js) — nothing is uploaded. The model downloads <strong>~70–150 MB on first use</strong> and is then cached by your browser. Transcription is slower on longer files because all the work happens locally. Spoken words transcribe well; <strong>sung lyrics are less accurate</strong>, as are overlapping voices and loud background music. If the model can't load, check your connection and reload, then try again.</div>
   <div class="note"><strong>About video extraction:</strong> This pulls the existing audio track out of MP4 / MOV / WebM videos and re-encodes it as MP3 in your browser. If a video has no audio, or uses a codec your browser can't decode, you'll see a clear error on that file — try converting it in QuickTime or VLC first. Large videos (over ~200 MB) may take a while and use a lot of memory. <strong>Privacy:</strong> files never leave your device.</div>
   <p style="text-align:center;color:var(--muted2);font-size:12px;margin-top:18px">Web version — works in Safari &amp; Chrome on Mac, Chromebook, and phone. No Finder right-click menu; for that you'd need a native Mac app.</p>
 </div>
@@ -175,7 +214,7 @@ button,select{font-family:inherit}
 
 <script>
 let bitrate = 192;
-let mode = 'all'; // all | video
+let mode = 'all'; // all | video | transcribe
 let items = [];
 let idCounter = 1;
 let audioCtx = null;
@@ -189,6 +228,8 @@ function setMode(m){
   mode=m;
   document.getElementById('modeAll').classList.toggle('active', m==='all');
   document.getElementById('modeVideo').classList.toggle('active', m==='video');
+  document.getElementById('modeTranscribe').classList.toggle('active', m==='transcribe');
+  document.getElementById('transcribeInfo').classList.toggle('show', m==='transcribe');
   const title=document.getElementById('dropTitle');
   const sub=document.getElementById('dropSub');
   const input=document.getElementById('fileInput');
@@ -196,11 +237,16 @@ function setMode(m){
     title.textContent='Drop video files to extract audio';
     sub.textContent='Best for MP4, MOV, and WebM — lesson videos, recordings, and music videos. Only the sound is kept, saved as an MP3 you can play anywhere.';
     input.setAttribute('accept','video/*,.mp4,.mov,.webm,.m4v');
+  }else if(m==='transcribe'){
+    title.textContent='Drop audio or video files to transcribe';
+    sub.textContent='Spoken words become text, on-device. Use an audio recording, or a video — only its audio track is listened to. First use downloads the speech model (~70–150 MB), then it is cached.';
+    input.setAttribute('accept','audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.aiff,.aif,.mp4,.mov,.webm,.mkv,.m4v');
   }else{
     title.textContent='Drop audio or video files here';
     sub.textContent='Audio files convert to MP3. Video files give you just the audio as MP3 — perfect for turning a video lesson or song video into something you can listen to anywhere.';
     input.setAttribute('accept','audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.aiff,.aif,.mp4,.mov,.webm,.mkv,.m4v');
   }
+  render();
 }
 document.querySelectorAll('#bitrates button').forEach(b=>{
   b.addEventListener('click',()=>{
@@ -246,7 +292,6 @@ async function getVideoThumb(file){
         try{
           const c=document.createElement('canvas'); c.width=112; c.height=112;
           const ctx=c.getContext('2d');
-          // cover crop
           const vw=v.videoWidth||16, vh=v.videoHeight||9;
           const scale=Math.max(c.width/vw, c.height/vh);
           const w=vw*scale, h=vh*scale;
@@ -283,14 +328,37 @@ async function handleFiles(fileList){
       showToast('"'+file.name+'" is not a video — switch to All files to convert audio.');
       continue;
     }
-    const item={ id:idCounter++, file, isVideo:video, status:'ready', progress:0, mp3Url:null, mp3Blob:null, error:null, duration:null, thumb:null };
+    const item={ id:idCounter++, file, isVideo:video, status:'ready', progress:0, mp3Url:null, mp3Blob:null, error:null, duration:null, thumb:null,
+      tStatus:'idle', tProgress:0, tMessage:'', tError:null, transcript:null, chunks:null };
     items.push(item); added++;
-    // enrich async
     if(video){ getVideoThumb(file).then(r=>{ item.thumb=r.thumb; item.duration=r.duration; render(); }); }
     else { getAudioDuration(file).then(d=>{ item.duration=d; render(); }); }
   }
   if(added) showToast(added===1?'1 file added':' '+added+' files added');
   render();
+}
+
+function transcriptHtml(item){
+  if(item.tStatus==='idle' && !item.transcript) return '';
+  let inner='<div class="transcript-wrap">';
+  inner+='<div class="transcript-head"><b>📝 Transcript</b><span>'+(item.tStatus==='done'?'Whisper Tiny • on-device': item.tStatus==='working'?'Working on-device…': item.tStatus==='error'?'Transcription failed':'')+'</span></div>';
+  if(item.tStatus==='working'){
+    inner+='<div class="t-progress" style="display:block"><i style="width:'+Math.round(item.tProgress)+'%"></i></div>';
+    inner+='<div class="status working">'+escapeHtml(item.tMessage||'Transcribing…')+(item.tProgress? ' — '+Math.round(item.tProgress)+'%':'')+'</div>';
+  }
+  if(item.tStatus==='error'){
+    inner+='<div class="status error">⚠ '+escapeHtml(item.tError||'Could not transcribe this file.')+'</div>';
+  }
+  if(item.transcript){
+    inner+='<div class="transcript-text">'+escapeHtml(item.transcript)+'</div>';
+    inner+='<div class="transcript-actions">'
+      +'<button class="btn btn-primary btn-sm" onclick="copyTranscript('+item.id+')">Copy text</button>'
+      +'<button class="btn btn-ghost btn-sm" onclick="downloadTranscript('+item.id+',\'txt\')">↓ Download .txt</button>'
+      +'<button class="btn btn-ghost btn-sm" onclick="downloadTranscript('+item.id+',\'srt\')">↓ Download .srt subtitles</button>'
+      +'</div>';
+  }
+  inner+='</div>';
+  return inner;
 }
 
 function render(){
@@ -312,19 +380,26 @@ function render(){
     const thumbHtml = item.thumb ? '<img src="'+item.thumb+'" alt="">' : (item.isVideo ? '🎬' : '🎵');
     const thumbClass = item.isVideo && !item.thumb ? 'thumb video' : 'thumb';
     let actions='';
+    const transcribeBtn = item.tStatus==='working'
+      ? '<button class="btn btn-ghost btn-sm" disabled>Transcribing…</button>'
+      : '<button class="btn btn-outline-accent btn-sm" onclick="transcribeItemById('+item.id+')">'+(item.tStatus==='done'?'↻ Transcribe again':'📝 Transcribe')+'</button>';
     if(item.status==='done' && item.mp3Url){
-      actions = '<a class="btn btn-accent btn-sm" href="'+item.mp3Url+'" download="'+baseName(item.file.name)+'.mp3">↓ Download MP3</a><button class="icon-btn" onclick="removeItem('+item.id+')" aria-label="Remove">✕</button>';
+      actions = '<a class="btn btn-accent btn-sm" href="'+item.mp3Url+'" download="'+baseName(item.file.name)+'.mp3">↓ Download MP3</a>'+transcribeBtn+'<button class="icon-btn" onclick="removeItem('+item.id+')" aria-label="Remove">✕</button>';
     } else if(item.status==='working'){
-      actions = '<button class="btn btn-ghost btn-sm" disabled>Working…</button>';
+      actions = '<button class="btn btn-ghost btn-sm" disabled>Working…</button>'+transcribeBtn;
     } else {
-      actions = '<button class="btn '+(item.isVideo?'btn-accent':'btn-primary')+' btn-sm" onclick="convertItemById('+item.id+')">'+actionLabel+'</button><button class="icon-btn" onclick="removeItem('+item.id+')" aria-label="Remove">✕</button>';
+      const primaryLabel = mode==='transcribe' ? actionLabel : actionLabel;
+      actions = '<button class="btn '+(item.isVideo?'btn-accent':'btn-primary')+' btn-sm" onclick="convertItemById('+item.id+')">'+primaryLabel+'</button>'+transcribeBtn+'<button class="icon-btn" onclick="removeItem('+item.id+')" aria-label="Remove">✕</button>';
     }
-    return '<div class="file-item '+(item.status==='working'?'converting':'')+'" id="item-'+item.id+'">'
+    const itemClasses = 'file-item'+(item.status==='working'?' converting':'')+(item.tStatus==='working'?' transcribing':'');
+    return '<div class="'+itemClasses+'" id="item-'+item.id+'">'
       + '<div class="'+thumbClass+'">'+thumbHtml+'</div>'
       + '<div class="file-meta"><div class="file-name" title="'+escapeHtml(item.file.name)+'">'+escapeHtml(item.file.name)+'</div>'
       + '<div class="file-sub"><span class="tag '+(item.isVideo?'video':'audio')+'">'+(item.isVideo?'Video → MP3':'Audio → MP3')+'</span><span>'+formatSize(item.file.size)+'</span>'+(item.duration?'<span>'+formatTime(item.duration)+'</span>':'')+(item.file.type?'<span>'+escapeHtml(item.file.type)+'</span>':'')+'</div>'
       + '<div class="progress"><i style="width:'+item.progress+'%"></i></div>'+statusHtml+'</div>'
-      + '<div class="file-actions">'+actions+'</div></div>';
+      + '<div class="file-actions">'+actions+'</div>'
+      + transcriptHtml(item)
+      + '</div>';
   }).join('');
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -339,10 +414,10 @@ function clearAll(){
 }
 function showToast(msg){
   const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600);
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),3200);
 }
 
-// Encoding
+// ---------- MP3 encoding ----------
 function floatTo16BitPCM(input){
   const out=new Int16Array(input.length);
   for(let i=0;i<input.length;i++){ const s=Math.max(-1,Math.min(1,input[i])); out[i]= s<0 ? s*0x8000 : s*0x7FFF; }
@@ -358,22 +433,23 @@ async function convertAll(){
     await convertItem(item);
   }
 }
+async function decodeFileAudio(file){
+  const arrayBuffer=await file.arrayBuffer();
+  const ctx=getCtx();
+  try{
+    return await ctx.decodeAudioData(arrayBuffer.slice(0));
+  }catch(e){
+    const ctx2=new (window.AudioContext||window.webkitAudioContext)();
+    return await ctx2.decodeAudioData(arrayBuffer.slice(0));
+  }
+}
 async function convertItem(item){
   if(typeof lamejs==='undefined' || !lamejs.Mp3Encoder){
     item.status='error'; item.error='MP3 encoder failed to load — check your connection and reload.'; render(); return;
   }
   item.status='working'; item.progress=2; item.error=null; render();
   try{
-    const arrayBuffer=await item.file.arrayBuffer();
-    const ctx=getCtx();
-    let audioBuffer;
-    try{
-      audioBuffer=await ctx.decodeAudioData(arrayBuffer.slice(0));
-    }catch(e){
-      // Some browsers need a fresh context / copy
-      const ctx2=new (window.AudioContext||window.webkitAudioContext)();
-      audioBuffer=await ctx2.decodeAudioData(arrayBuffer.slice(0));
-    }
+    const audioBuffer=await decodeFileAudio(item.file);
     if(!audioBuffer || audioBuffer.duration===0) throw new Error('No audio track found in this file.');
     item.duration=audioBuffer.duration;
     item.progress=12; render();
@@ -421,6 +497,179 @@ async function convertItem(item){
       item.error='Could not convert this file — format may not be supported in this browser.';
     }
     render();
+  }
+}
+
+// ---------- Transcription (Whisper Tiny, on-device via Transformers.js) ----------
+let transformersLibPromise=null;
+let transcriberPromise=null;
+let activeTranscribeItem=null;
+
+function setModelStatus(text){
+  const el=document.getElementById('modelStatus');
+  if(el) el.textContent='Speech model: '+text;
+}
+function loadTransformersLib(){
+  if(window.Transformers && window.Transformers.pipeline) return Promise.resolve(window.Transformers);
+  if(transformersLibPromise) return transformersLibPromise;
+  // Transformers.js ships as an ES module, so load it with a dynamic
+  // import of the CDN build from inside this classic script.
+  transformersLibPromise=(async()=>{
+    const mod=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js');
+    if(!mod || !mod.pipeline) throw new Error('Speech library loaded but is unavailable in this browser.');
+    try{
+      if(mod.env && mod.env.backends && mod.env.backends.onnx && mod.env.backends.onnx.wasm){
+        mod.env.backends.onnx.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/';
+      }
+    }catch(e){}
+    return mod;
+  })();
+  transformersLibPromise.catch(()=>{ transformersLibPromise=null; });
+  return transformersLibPromise;
+}
+function onModelProgress(data){
+  if(!data) return;
+  const item=activeTranscribeItem;
+  if(data.status==='progress' || data.status==='downloading'){
+    const pct=(typeof data.progress==='number')? data.progress : 0;
+    const fileName=data.file? String(data.file).split('/').pop() : 'model files';
+    setModelStatus('downloading on first use (~70–150 MB) — '+fileName+' '+Math.round(pct)+'%');
+    if(item){ item.tProgress=Math.max(4, Math.min(38, pct*0.38)); item.tMessage='Downloading speech model (first use only, ~70–150 MB) — '+fileName; render(); }
+  }else if(data.status==='initiate'){
+    setModelStatus('downloading on first use (~70–150 MB)…');
+    if(item){ item.tMessage='Downloading speech model (first use only)…'; if(item.tProgress<4) item.tProgress=4; render(); }
+  }else if(data.status==='done'){
+    setModelStatus('downloaded and cached in this browser.');
+  }else if(data.status==='ready'){
+    setModelStatus('ready — cached in this browser, no download needed next time.');
+    if(item){ item.tProgress=Math.max(item.tProgress||0, 42); item.tMessage='Model ready — preparing audio…'; render(); }
+  }
+}
+async function getTranscriber(){
+  if(transcriberPromise) return transcriberPromise;
+  transcriberPromise=(async()=>{
+    const TF=await loadTransformersLib();
+    try{ TF.env.allowLocalModels=false; TF.env.useBrowserCache=true; }catch(e){}
+    const pipe=await TF.pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en',{
+      quantized:true,
+      progress_callback:onModelProgress
+    });
+    setModelStatus('ready — cached in this browser, no download needed next time.');
+    return pipe;
+  })();
+  transcriberPromise.catch(()=>{ transcriberPromise=null; });
+  return transcriberPromise;
+}
+async function audioTo16kMono(file){
+  const audioBuffer=await decodeFileAudio(file);
+  if(!audioBuffer || audioBuffer.duration===0) throw new Error('No audio track found in this file.');
+  const targetRate=16000;
+  const offline=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1, Math.max(1, Math.ceil(audioBuffer.duration*targetRate)), targetRate);
+  const src=offline.createBufferSource();
+  src.buffer=audioBuffer;
+  src.connect(offline.destination);
+  src.start(0);
+  const rendered=await offline.startRendering();
+  return { samples: rendered.getChannelData(0), duration: audioBuffer.duration };
+}
+async function transcribeItemById(id){
+  const item=items.find(x=>x.id===id); if(!item) return;
+  await transcribeItem(item);
+}
+async function transcribeAll(){
+  if(!items.length){ showToast('Add a file first, then transcribe it.'); return; }
+  for(const item of items){
+    if(item.tStatus==='done') continue;
+    await transcribeItem(item);
+  }
+}
+async function transcribeItem(item){
+  if(item.tStatus==='working') return;
+  item.tStatus='working'; item.tError=null; item.tProgress=2; item.tMessage='Loading speech model…'; render();
+  activeTranscribeItem=item;
+  try{
+    const transcriber=await getTranscriber();
+    item.tProgress=Math.max(item.tProgress||0, 45);
+    item.tMessage=item.isVideo ? 'Extracting and preparing the video\'s audio…' : 'Preparing audio…';
+    render();
+    const prepared=await audioTo16kMono(item.file);
+    item.duration=prepared.duration;
+    item.tProgress=58;
+    item.tMessage='Transcribing on-device… longer files take longer — keep this tab open.';
+    render();
+    await new Promise(r=>setTimeout(r,30));
+    const output=await transcriber(prepared.samples, {
+      chunk_length_s:30,
+      stride_length_s:5,
+      return_timestamps:true
+    });
+    const text=(output && output.text ? String(output.text) : '').trim();
+    if(!text) throw new Error('No speech was found in this file. Spoken words transcribe best — very quiet audio, music-only audio, or sung lyrics may return little or no text.');
+    item.transcript=text;
+    item.chunks=(output && Array.isArray(output.chunks) && output.chunks.length) ? output.chunks : [{ text:text, timestamp:[0, prepared.duration||0] }];
+    item.tProgress=100; item.tStatus='done'; item.tMessage='';
+    render();
+    showToast('Transcript ready: '+baseName(item.file.name));
+  }catch(err){
+    console.error(err);
+    item.tStatus='error';
+    const msg=(err && err.message) ? String(err.message) : '';
+    if(/load|network|fetch|library/i.test(msg)){
+      item.tError=msg+' The model downloads ~70–150 MB on first use, so it needs a connection that first time.';
+    }else if(item.isVideo && /decode|audio/i.test(msg)){
+      item.tError='Could not transcribe this video — its audio codec may not be supported in the browser, or it has no audio track. Try an MP4 (H.264 + AAC) version.';
+    }else{
+      item.tError=msg || 'Could not transcribe this file — format may not be supported in this browser.';
+    }
+    render();
+  }finally{
+    if(activeTranscribeItem===item) activeTranscribeItem=null;
+  }
+}
+function srtTime(sec){
+  if(!isFinite(sec)||sec==null) sec=0;
+  sec=Math.max(0, sec);
+  const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=Math.floor(sec%60), ms=Math.floor((sec-Math.floor(sec))*1000);
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+','+String(ms).padStart(3,'0');
+}
+function buildSrt(item){
+  const chunks=item.chunks && item.chunks.length ? item.chunks : [{text:item.transcript, timestamp:[0, item.duration||0]}];
+  return chunks.map((c,i)=>{
+    const ts=c.timestamp||[0,0];
+    const start=ts[0]||0;
+    const end=(ts[1]!=null? ts[1] : start+3);
+    return (i+1)+'\n'+srtTime(start)+' --> '+srtTime(end)+'\n'+String(c.text||'').trim()+'\n';
+  }).join('\n');
+}
+function downloadBlob(blob, filename){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+function downloadTranscript(id, fmt){
+  const item=items.find(x=>x.id===id); if(!item || !item.transcript) return;
+  if(fmt==='srt'){
+    downloadBlob(new Blob([buildSrt(item)],{type:'text/plain;charset=utf-8'}), baseName(item.file.name)+'.srt');
+    showToast('Downloaded '+baseName(item.file.name)+'.srt');
+  }else{
+    downloadBlob(new Blob([item.transcript+'\n'],{type:'text/plain;charset=utf-8'}), baseName(item.file.name)+'.txt');
+    showToast('Downloaded '+baseName(item.file.name)+'.txt');
+  }
+}
+async function copyTranscript(id){
+  const item=items.find(x=>x.id===id); if(!item || !item.transcript) return;
+  try{
+    await navigator.clipboard.writeText(item.transcript);
+    showToast('Transcript copied');
+  }catch(e){
+    const ta=document.createElement('textarea');
+    ta.value=item.transcript; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); showToast('Transcript copied'); }
+    catch(err){ showToast('Copy failed — select the transcript text and copy it manually.'); }
+    ta.remove();
   }
 }
 
