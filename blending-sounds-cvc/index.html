@@ -284,15 +284,20 @@
         { word: "egg",  pic: "🥚", letters: ["e","g","g"] },
         { word: "ant",  pic: "🐜", letters: ["a","n","t"] },
         { word: "web",  pic: "🕸️", letters: ["w","e","b"] },
-        { word: "cow",  pic: "🐮", letters: ["c","o","w"] },
-        { word: "bee",  pic: "🐝", letters: ["b","e","e"] },
+        { word: "log",  pic: "🪵", letters: ["l","o","g"] },
+        { word: "net",  pic: "🥅", letters: ["n","e","t"] },
         { word: "cake", pic: "🎂", letters: ["c","a","k","e"], sounds: ["c","a","ke"], speak: ["kuh","ay","kuh"] }
       ];
 
       // How each letter sound is spoken aloud (so "c" says /k/, not "see")
+      // Short a and short o have no reliable isolated spelling in TTS:
+      // "ah" comes out /ɑ/ (father) and "aw" comes out /ɔ/ (saw), and a bare
+      // "a" reads as the letter name "ay". So a and o are sounded inside the
+      // short fragments "at" (/æ/) and "ot" (/ɒ/), where the en-CA voice
+      // reliably says the true short vowels heard in "cat" and "hot".
       var SOUND_SPEAK = {
-        a:"ah", b:"buh", c:"kuh", d:"duh", e:"eh", f:"fff", g:"guh", h:"huh",
-        i:"ih", j:"juh", k:"kuh", l:"lll", m:"mmm", n:"nnn", o:"aw", p:"puh",
+        a:"at", b:"buh", c:"kuh", d:"duh", e:"eh", f:"fff", g:"guh", h:"huh",
+        i:"ih", j:"juh", k:"kuh", l:"lll", m:"mmm", n:"nnn", o:"ot", p:"puh",
         r:"rrr", s:"sss", t:"tuh", u:"uh", v:"vvv", w:"wuh", x:"ks", y:"yuh", z:"zzz"
       };
       // How each letter sound is written under its tile
