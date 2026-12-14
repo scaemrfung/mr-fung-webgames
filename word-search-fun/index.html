@@ -1,1016 +1,1830 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
-    <title>Word Search — School Words</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
-    <style>
-      :root {
-        --bg: #fdf3d8;
-        --bg-dot: #f7e3ac;
-        --panel: #fffdf6;
-        --ink: #33302a;
-        --ink-soft: #6f6a5e;
-        --line: #e8dcc0;
-        --cell: #ffffff;
-        --cell-line: #eadfc6;
-        --sel: #ffe066;
-        --accent: #ef6461;
-        --accent-ink: #ffffff;
-        --teal: #2a9d8f;
-        --shadow: 0 6px 0 rgba(51, 48, 42, 0.08), 0 18px 34px rgba(120, 90, 20, 0.14);
-        --c0: #ffb3b0; --c1: #ffd9a0; --c2: #fff3a0; --c3: #b8e6b0; --c4: #a8d8f0; --c5: #e3c6f2;
-        --c6: #f6a5c0; --c7: #9fe3cf; --c8: #b9c6f5; --c9: #f5b971;
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Search Fun! — Mr. Fung Web Games</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Classroom-friendly rounded fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
+      --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(160deg, #f0f9ff 0%, #fefce8 55%, #f0fdf4 100%);
+      color: #1e293b;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Tactile classroom button feel */
+    .btn-tactile {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
+    }
+    .btn-tactile:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.15);
+    }
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.12);
+    }
+
+    /* Grid container prevents touch scrolling while dragging letters */
+    #gridWrapper {
+      touch-action: none;
+      position: relative;
+    }
+
+    .grid-cell {
+      font-family: var(--font-display);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.75rem;
+      position: relative;
+      z-index: 10;
+      cursor: pointer;
+      transition: transform 0.12s ease, color 0.15s ease;
+    }
+
+    .grid-cell.anchor-selected {
+      background-color: rgba(56, 189, 248, 0.25);
+      box-shadow: inset 0 0 0 3px #0284c7;
+      transform: scale(1.06);
+    }
+
+    /* Progressive Hint Animations */
+    @keyframes pulseRing {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75), inset 0 0 0 3px #f59e0b;
+        background-color: rgba(254, 243, 199, 0.9);
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #1d2129;
-          --bg-dot: #262b36;
-          --panel: #2a2f3a;
-          --ink: #f4f1e8;
-          --ink-soft: #b9b4a6;
-          --line: #454c5c;
-          --cell: #343a47;
-          --cell-line: #454c5c;
-          --sel: #8a6d1f;
-          --accent: #ef6461;
-          --teal: #43c6b6;
-          --shadow: 0 6px 0 rgba(0,0,0,0.25), 0 18px 34px rgba(0,0,0,0.35);
-          --c0: #8c4a47; --c1: #8c6535; --c2: #7d7326; --c3: #43703c; --c4: #356580; --c5: #644a7d;
-          --c6: #7d4258; --c7: #2f6b58; --c8: #4a5580; --c9: #7d5527;
-        }
+      50% {
+        transform: scale(1.12);
+        box-shadow: 0 0 0 10px rgba(245, 158, 11, 0), inset 0 0 0 3px #d97706;
+        background-color: rgba(253, 230, 138, 0.95);
       }
-      * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; }
+    }
+
+    .hint-cell-pulse {
+      animation: pulseRing 1.1s infinite ease-in-out;
+      z-index: 20 !important;
+      color: #92400e !important;
+    }
+
+    @keyframes wordBounce {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.08); }
+      70% { transform: scale(0.97); }
+    }
+
+    .word-speaking, .hint-word-pulse {
+      animation: wordBounce 0.65s ease-in-out 2;
+      box-shadow: 0 0 0 3px #f59e0b !important;
+    }
+
+    /* Confetti canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* =====================================================================
+       PRINT WORKSHEET STYLES (@media print)
+       Clean black-and-white, ink-friendly classroom handout
+       ===================================================================== */
+    #printWorksheet {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: portrait;
+        margin: 0.6in;
+      }
+
       body {
-        font-family: "Nunito", system-ui, sans-serif;
-        background: var(--bg);
-        background-image: radial-gradient(var(--bg-dot) 2.2px, transparent 2.3px);
-        background-size: 26px 26px;
-        color: var(--ink);
-        min-height: 100vh;
-        -webkit-tap-highlight-color: transparent;
+        background: #ffffff !important;
+        color: #000000 !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
       }
-      .wrap { max-width: 1020px; margin: 0 auto; padding: 20px 16px 48px; }
 
-      .top-bar {
-        position: sticky; top: 10px; z-index: 10;
-        display: flex; justify-content: flex-start; align-items: center;
-        margin-bottom: 12px;
+      #appContainer,
+      #customModal,
+      #celebrationModal,
+      #toastNotification,
+      #confettiCanvas {
+        display: none !important;
       }
-      .btn-home {
-        display: inline-flex; align-items: center; gap: 8px;
-        font-family: "Fredoka", "Nunito", sans-serif; font-weight: 700; font-size: 1.1rem; line-height: 1;
-        text-decoration: none; color: #33302a; background: #ffd23f;
-        border: 3px solid #e9a800; border-radius: 999px; padding: 10px 20px 10px 16px;
-        box-shadow: 0 4px 0 rgba(51, 48, 42, 0.18), 0 8px 18px rgba(120, 90, 20, 0.18);
-      }
-      .btn-home svg { width: 22px; height: 22px; flex: none; display: block; }
-      .btn-home:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(51, 48, 42, 0.18), 0 4px 10px rgba(120, 90, 20, 0.16); }
-      .btn-home:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 
-      header { text-align: center; margin: 6px 0 18px; }
-      h1 {
-        font-family: "Fredoka", "Nunito", sans-serif;
-        font-size: clamp(2rem, 6vw, 3rem);
+      #printWorksheet {
+        display: block !important;
+        width: 100%;
+        color: #000000;
+        font-family: 'Nunito', Arial, sans-serif;
+      }
+
+      .print-header-line {
+        border-bottom: 2px solid #000000;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+      }
+
+      .print-grid-table {
+        border-collapse: collapse;
+        margin: 0 auto 24px auto;
+        border: 2.5px solid #000000;
+      }
+
+      .print-grid-table td {
+        border: 1px solid #94a3b8;
+        text-align: center;
+        vertical-align: middle;
+        font-family: 'Fredoka', Arial, sans-serif;
         font-weight: 700;
-        margin: 0;
-        letter-spacing: 0.01em;
-      }
-      h1 .w1 { color: #ef6461; } h1 .w2 { color: #e8930c; } h1 .w3 { color: #2a9d8f; }
-      .sub { margin: 6px 0 0; font-size: clamp(1rem, 2.6vw, 1.15rem); font-weight: 800; color: var(--ink-soft); }
-
-      .btn-sound {
-        margin: 10px auto 0; display: inline-flex; align-items: center; gap: 6px;
-        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1rem;
-        padding: 8px 16px; border-radius: 999px; border: 2px solid var(--line);
-        background: var(--panel); color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--line);
-      }
-      .btn-sound:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
-
-      .lesson-bar {
-        display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
-        gap: 8px 10px; margin: 16px auto 2px; max-width: 560px;
-      }
-      .lesson-bar label {
-        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.15rem;
-      }
-      .lesson-select {
-        flex: 1 1 240px; min-width: 0; max-width: 420px;
-        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.05rem;
-        color: var(--ink); background: var(--panel);
-        border: 3px solid var(--line); border-radius: 14px;
-        padding: 10px 12px; cursor: pointer; box-shadow: 0 3px 0 var(--line);
-      }
-      .lesson-select:focus { outline: 3px solid var(--sel); outline-offset: 1px; border-color: #f2b705; }
-      .progress {
-        display: flex; align-items: center; justify-content: center; gap: 10px;
-        margin: 16px auto 4px; font-family: "Fredoka", sans-serif; font-size: 1.15rem; font-weight: 600;
-      }
-      .stars { font-size: 1.35rem; letter-spacing: 3px; line-height: 1; }
-      .stars .on { color: #f2b705; text-shadow: 0 1px 0 rgba(0,0,0,0.12); }
-      .stars .off { color: var(--line); }
-
-      .layout {
-        display: grid; grid-template-columns: minmax(0, 540px) minmax(220px, 300px);
-        gap: 22px; justify-content: center; align-items: start; margin-top: 14px;
-      }
-      @media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 540px); } }
-
-      .board-card {
-        background: var(--panel); border: 3px solid var(--line); border-radius: 26px;
-        padding: clamp(12px, 3vw, 20px); box-shadow: var(--shadow);
-      }
-      .grid {
-        display: grid; grid-template-columns: repeat(8, 1fr); gap: clamp(4px, 1.2vw, 7px);
-        touch-action: none; user-select: none; -webkit-user-select: none;
-      }
-      .cell {
-        aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
-        background: var(--cell); border: 2px solid var(--cell-line); border-radius: 14px;
-        font-family: "Fredoka", sans-serif; font-weight: 600;
-        font-size: clamp(1.3rem, 6.2vw, 2.1rem); line-height: 1; color: var(--ink);
-        cursor: pointer; transition: transform 0.08s ease, background 0.15s ease;
-      }
-      .cell.sel { background: var(--sel); border-color: #f2b705; transform: scale(1.06); }
-      .cell.hint { animation: pulse 0.55s ease-in-out 5 alternate; border-color: #f2b705; }
-      @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.18); background: var(--sel); } }
-      .cell.pop { animation: pop 0.3s ease; }
-      @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.22); } 100% { transform: scale(1); } }
-      @media (prefers-reduced-motion: reduce) {
-        .cell.hint, .cell.pop { animation: none; }
-        .cell { transition: none; }
+        color: #000000;
       }
 
-      .side { display: flex; flex-direction: column; gap: 16px; }
-      .words-card {
-        background: var(--panel); border: 3px solid var(--line); border-radius: 26px;
-        padding: 18px; box-shadow: var(--shadow);
-      }
-      .words-card h2 {
-        font-family: "Fredoka", sans-serif; font-size: 1.3rem; font-weight: 600; margin: 0 0 12px;
-      }
-      .word-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
-      @media (max-width: 760px) { .word-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-      .word-item {
-        display: flex; align-items: center; gap: 8px; min-width: 0;
-        border: 2px solid var(--cell-line); border-radius: 14px; padding: 8px 10px;
-        background: var(--cell); font-family: "Fredoka", sans-serif; font-weight: 600;
-        font-size: clamp(1.05rem, 3.4vw, 1.25rem); letter-spacing: 0.06em;
-      }
-      .word-item .pic { font-size: 1.3em; line-height: 1; }
-      .word-item .check {
-        margin-left: auto; width: 24px; height: 24px; border-radius: 50%; flex: none;
-        display: flex; align-items: center; justify-content: center;
-        background: var(--line); color: transparent; font-size: 0.95rem; font-family: "Nunito", sans-serif; font-weight: 900;
-      }
-      .word-item.done .check { background: var(--teal); color: #fff; }
-      .word-item.done .word-text { text-decoration: line-through; text-decoration-thickness: 3px; opacity: 0.65; }
-      .word-item .tag {
-        margin-left: auto; flex: none; font-family: "Nunito", sans-serif; font-weight: 900;
-        font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase;
-        color: var(--ink-soft); border: 2px dashed var(--cell-line); border-radius: 999px; padding: 2px 8px;
-      }
-      .word-item .tag + .check { margin-left: 0; }
-      .words-note {
-        margin: 12px 0 0; font-weight: 800; font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft);
-      }
-      .words-note strong { color: var(--ink); }
-
-      .controls { display: flex; gap: 12px; }
-      .btn {
-        flex: 1; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.15rem;
-        padding: 14px 10px; border-radius: 18px; border: 3px solid transparent; cursor: pointer;
-        transition: transform 0.08s ease, box-shadow 0.08s ease;
-      }
-      .btn:active { transform: translateY(3px); }
-      .btn-new { background: var(--accent); color: var(--accent-ink); box-shadow: 0 5px 0 #c7433f; }
-      .btn-new:active { box-shadow: 0 2px 0 #c7433f; }
-      .btn-hint { background: var(--panel); color: var(--ink); border-color: var(--line); box-shadow: 0 5px 0 var(--line); }
-      .btn-hint:active { box-shadow: 0 2px 0 var(--line); }
-      .tip { margin: 0; text-align: center; color: var(--ink-soft); font-weight: 800; font-size: 0.98rem; }
-
-      .btn-print {
-        width: 100%; background: var(--teal); color: #fff; border-color: transparent;
-        box-shadow: 0 5px 0 #1f7a6e; font-size: 1.2rem; padding: 15px 10px;
-      }
-      .btn-print:active { box-shadow: 0 2px 0 #1f7a6e; }
-      .btn-print:focus-visible { outline: 3px solid var(--sel); outline-offset: 2px; }
-
-      /* Print sheet — hidden on screen, shown only when printing */
-      .print-sheet { display: none; }
-      @media print {
-        @page { margin: 16mm 18mm; }
-        html, body { background: #fff !important; background-image: none !important; min-height: auto !important; }
-        .wrap, .win { display: none !important; }
-        .print-sheet {
-          display: block !important; color: #000; background: #fff;
-          font-family: "Fredoka", "Nunito", Arial, sans-serif;
-          max-width: 560px; margin: 0 auto; padding: 8pt 0 0;
-        }
-        .print-sheet h1 {
-          font-size: 34pt; line-height: 1.1; font-weight: 700; text-align: center;
-          margin: 0 0 6pt; color: #000; letter-spacing: 0.01em;
-        }
-        .print-sub {
-          text-align: center; font-family: "Nunito", Arial, sans-serif; font-weight: 700;
-          font-size: 13pt; color: #333; margin: 0 0 26pt; line-height: 1.4;
-        }
-        .print-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12pt; }
-        .print-list li {
-          display: flex; align-items: center; gap: 14pt;
-          border: 1.6pt solid #222; border-radius: 12pt; padding: 12pt 16pt;
-          font-size: 27pt; font-weight: 600; letter-spacing: 0.07em; line-height: 1.1;
-          break-inside: avoid; page-break-inside: avoid;
-        }
-        .print-list .print-pic { font-size: 26pt; line-height: 1; flex: none; }
-        .print-list .print-word { flex: 1 1 auto; }
-        .print-list .print-review {
-          font-family: "Nunito", Arial, sans-serif; font-size: 9pt; font-weight: 800;
-          letter-spacing: 0.05em; text-transform: uppercase; color: #444;
-          border: 1.2pt dashed #666; border-radius: 999pt; padding: 3pt 8pt; flex: none;
-        }
-        .print-list .print-box {
-          width: 22pt; height: 22pt; border: 2pt solid #000; border-radius: 5pt; flex: none; margin-left: auto;
-        }
-        .print-list .print-review + .print-box { margin-left: 0; }
-        .print-note {
-          margin: 22pt 0 0; text-align: center; font-family: "Nunito", Arial, sans-serif;
-          font-weight: 700; font-size: 11pt; color: #333; line-height: 1.5;
-        }
+      .print-word-box {
+        border: 2px solid #000000;
+        border-radius: 10px;
+        padding: 14px 18px;
       }
 
-      .custom-card {
-        background: var(--panel); border: 3px solid var(--line); border-radius: 26px;
-        padding: 18px 20px 16px; box-shadow: var(--shadow);
-        max-width: 862px; margin: 18px auto 0; text-align: left;
+      .print-checkbox {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        border: 2px solid #000000;
+        border-radius: 3px;
+        margin-right: 8px;
+        vertical-align: -2px;
       }
-      .custom-card h2 {
-        font-family: "Fredoka", sans-serif; font-size: 1.3rem; font-weight: 600; margin: 0 0 4px;
-      }
-      .custom-help { margin: 0 0 12px; color: var(--ink-soft); font-weight: 800; font-size: 0.98rem; line-height: 1.45; }
-      .custom-input {
-        width: 100%; min-height: 104px; resize: vertical;
-        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.15rem; letter-spacing: 0.07em;
-        text-transform: uppercase; color: var(--ink); background: var(--cell);
-        border: 2px solid var(--cell-line); border-radius: 14px; padding: 12px 14px; line-height: 1.5;
-      }
-      .custom-input::placeholder { text-transform: none; letter-spacing: normal; font-family: "Nunito", sans-serif; font-weight: 800; color: var(--ink-soft); opacity: 0.85; }
-      .custom-input:focus { outline: 3px solid var(--sel); outline-offset: 1px; border-color: #f2b705; }
-      .custom-error {
-        margin: 10px 0 0; padding: 10px 12px; border-radius: 12px;
-        background: #fde8e8; color: #8f1d1d; font-weight: 800; font-size: 0.95rem; line-height: 1.45;
-      }
-      @media (prefers-color-scheme: dark) { .custom-error { background: #4a2426; color: #ffd9d9; } }
-      .custom-actions { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
-      .custom-actions .btn { flex: 1 1 180px; }
-      .btn-custom { background: var(--teal); color: #fff; box-shadow: 0 5px 0 #1f7a6e; }
-      .btn-custom:active { box-shadow: 0 2px 0 #1f7a6e; }
-      .btn-class { background: var(--panel); color: var(--ink); border-color: var(--line); box-shadow: 0 5px 0 var(--line); }
-      .btn-class:active { box-shadow: 0 2px 0 var(--line); }
-      .custom-status { margin: 10px 0 0; text-align: center; font-weight: 800; color: var(--teal); font-size: 0.98rem; min-height: 1.2em; }
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 md:p-6">
+  <a href="https://scaemrfung.github.io/mr-fung-webgames/" style="position:fixed;top:12px;left:12px;z-index:9999;display:inline-flex;align-items:center;gap:6px;background:#0284c7;color:#fff;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:15px;padding:8px 16px;border-radius:999px;text-decoration:none;box-shadow:0 3px 0 rgba(15,23,42,.18)" class="print:hidden"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3z"/></svg>Home</a>
 
-      .win {
-        position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-        background: rgba(30, 25, 10, 0.45); padding: 18px; z-index: 20;
-      }
-      .win.show { display: flex; }
-      .win-card {
-        background: var(--panel); color: var(--ink); border-radius: 30px; border: 3px solid var(--line);
-        padding: 34px 30px 28px; text-align: center; max-width: 420px; width: 100%; box-shadow: var(--shadow);
-        position: relative; overflow: hidden;
-      }
-      .win-card .big-stars { font-size: 2.6rem; letter-spacing: 6px; color: #f2b705; }
-      .win-card h2 { font-family: "Fredoka", sans-serif; font-size: 2.2rem; margin: 8px 0 6px; font-weight: 700; }
-      .win-card p { margin: 0 0 20px; font-weight: 800; color: var(--ink-soft); font-size: 1.05rem; }
-      .win-card .btn { max-width: 240px; margin: 0 auto; display: block; width: 100%; }
-      .burst-star {
-        position: absolute; color: #f2b705; pointer-events: none; line-height: 1;
-        animation: burst 1.1s ease-out forwards;
-      }
-      @keyframes burst {
-        0% { transform: translate(0,0) scale(0.4) rotate(0deg); opacity: 1; }
-        100% { transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(160deg); opacity: 0; }
-      }
-      @media (prefers-reduced-motion: reduce) { .burst-star { animation: none; opacity: 0; } }
-    </style>
-  </head>
-  <body>
-    <div class="wrap">
-      <div class="top-bar">
-        <a class="btn-home" href="https://scaemrfung.github.io/mr-fung-webgames/" aria-label="Home — back to all games">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3.1 21 11h-2.6v8.1a1.9 1.9 0 0 1-1.9 1.9h-3.6v-6.2H11.1V21H7.5A1.9 1.9 0 0 1 5.6 19.1V11H3L12 3.1z"/></svg>
-          <span>Home</span>
-        </a>
-      </div>
-      <header>
-        <h1><span class="w1">Word</span> <span class="w2">Search</span> <span class="w3">Fun!</span></h1>
-        <p class="sub" id="subText">Find the school words hiding in the letters.</p>
-        <div class="progress" aria-live="polite">
-          <span class="stars" id="stars" aria-hidden="true"></span>
-          <span id="progressText">0 of 6 found</span>
-        </div>
-        <button class="btn-sound" id="soundBtn" type="button" aria-pressed="true">🔊 Sound On</button>
-        <div class="lesson-bar">
-          <label for="lessonSelect">📚 Lesson</label>
-          <select class="lesson-select" id="lessonSelect"></select>
-        </div>
-      </header>
 
-      <div class="layout">
-        <div class="board-card">
-          <div class="grid" id="grid" role="grid" aria-label="Word search letter grid"></div>
-        </div>
+  <!-- Confetti Overlay -->
+  <canvas id="confettiCanvas"></canvas>
 
-        <div class="side">
-          <div class="words-card">
-            <h2>Words to find</h2>
-            <ul class="word-list" id="wordList"></ul>
-            <p class="words-note" id="wordsNote" hidden></p>
+  <!-- Toast Notification -->
+  <div id="toastNotification" role="status" aria-live="polite"
+       class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-3">
+    <div id="toastContent" class="bg-slate-900 text-white font-bold px-5 py-3 rounded-2xl shadow-xl text-sm sm:text-base flex items-center gap-2">
+      <span id="toastIcon">✨</span>
+      <span id="toastText">Notification</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN INTERACTIVE CLASSROOM APP
+       ===================================================================== -->
+  <div id="appContainer" class="max-w-5xl mx-auto">
+
+    <!-- Header & Quick Utility Bar -->
+    <header class="bg-white/95 backdrop-blur rounded-3xl shadow-sm border-2 border-sky-100 p-4 sm:p-5 mb-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Title & Dynamic Instructions -->
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-3xl sm:text-4xl" aria-hidden="true">🔍</span>
+            <h1 id="mainTitle" class="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">
+              Word Search Fun!
+            </h1>
+            <span id="activeThemeBadge" class="bg-sky-100 text-sky-800 text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full">
+              School Words
+            </span>
           </div>
-          <div class="controls">
-            <button class="btn btn-new" id="newBtn" type="button">🔀 New Puzzle</button>
-            <button class="btn btn-hint" id="hintBtn" type="button">💡 Hint</button>
-          </div>
-          <button class="btn btn-print" id="printBtn" type="button" aria-label="Print word list — prints only the words to find">🖨️ Print Word List</button>
-          <p class="tip">Drag across the letters — across ➡️ or down ⬇️ — to circle a word.</p>
+          <p id="instructionSubtitle" class="text-slate-600 text-sm sm:text-base font-semibold mt-1">
+            Find the words hiding in the letters! Drag across or tap the first &amp; last letter.
+          </p>
+        </div>
+
+        <!-- Primary Action Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Sound Toggle -->
+          <button id="btnSoundToggle" type="button" onclick="toggleSound()"
+                  class="btn-tactile bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold px-3.5 py-2.5 rounded-2xl text-sm flex items-center gap-1.5 border border-amber-300"
+                  aria-pressed="true" title="Toggle sound effects and word read-aloud">
+            <span id="soundIcon">🔊</span>
+            <span id="soundLabel">Sound On</span>
+          </button>
+
+          <!-- Case Toggle (UPPERCASE / lowercase) -->
+          <button id="btnCaseToggle" type="button" onclick="toggleLetterCase()"
+                  class="btn-tactile bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-extrabold px-3.5 py-2.5 rounded-2xl text-sm flex items-center gap-1.5 border border-indigo-300"
+                  title="Switch between UPPERCASE and lowercase letters">
+            <span class="bg-white px-1.5 py-0.5 rounded-md text-xs border border-indigo-200" id="caseBadge">ABC</span>
+            <span id="caseLabel">Uppercase</span>
+          </button>
+
+          <!-- Custom Words Modal Trigger -->
+          <button id="btnOpenCustom" type="button" onclick="openCustomModal()"
+                  class="btn-tactile bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold px-3.5 py-2.5 rounded-2xl text-sm flex items-center gap-1.5 border border-emerald-300">
+            <span>✏️</span>
+            <span>Custom Words</span>
+          </button>
+
+          <!-- Print Worksheet -->
+          <button id="btnPrintWorksheet" type="button" onclick="printWorksheet()"
+                  class="btn-tactile bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold px-3.5 py-2.5 rounded-2xl text-sm flex items-center gap-1.5 border border-slate-300">
+            <span>🖨️</span>
+            <span>Print Worksheet</span>
+          </button>
         </div>
       </div>
 
-      <div class="custom-card" aria-labelledby="customTitle">
-        <h2 id="customTitle">✏️ My Own Words</h2>
-        <p class="custom-help">Type your own words — one word on each line, 2–8 letters each. Add at least 3 words, then tap Make My Puzzle. Each puzzle uses up to 6 of your words.</p>
-        <label for="customInput" class="custom-help" style="display:block;margin-bottom:6px;">Your words</label>
-        <textarea class="custom-input" id="customInput" rows="4" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="e.g.&#10;CAT&#10;DOG&#10;SUN&#10;APPLE&#10;FROG&#10;CAKE"></textarea>
-        <div class="custom-error" id="customError" role="alert" hidden></div>
-        <div class="custom-actions">
-          <button class="btn btn-custom" id="useCustomBtn" type="button">▶ Make My Puzzle</button>
-          <button class="btn btn-class" id="useClassBtn" type="button" hidden>↺ Use Class Words</button>
+      <!-- Second Row: Theme Selector + Difficulty Selector -->
+      <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Theme Picker -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <label for="themeSelect" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-500">
+            📚 Word List:
+          </label>
+          <select id="themeSelect" onchange="handleThemeChange(this.value)"
+                  class="bg-sky-50 hover:bg-sky-100 text-slate-800 font-bold text-sm sm:text-base rounded-2xl px-3.5 py-2 border-2 border-sky-200 focus:outline-none focus:border-sky-400 cursor-pointer">
+            <option value="school">🏫 School Words</option>
+            <option value="sight">👀 Sight Words</option>
+            <option value="animals">🦁 Animals</option>
+            <option value="weather">🌦️ Weather</option>
+            <option value="space">🚀 Space</option>
+            <option value="numbers_colors">🎨 Numbers &amp; Colors</option>
+            <option value="custom" id="customThemeOption" hidden>⭐ Custom Word List</option>
+          </select>
         </div>
-        <p class="custom-status" id="customStatus" aria-live="polite"></p>
+
+        <!-- 3-Tier Difficulty Selector -->
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl self-start sm:self-auto" role="group" aria-label="Difficulty level">
+          <button type="button" id="diff-easy" onclick="setDifficulty('easy')"
+                  class="diff-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition">
+            🌱 Easy (6×6)
+          </button>
+          <button type="button" id="diff-medium" onclick="setDifficulty('medium')"
+                  class="diff-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition">
+            ⭐ Medium (8×8)
+          </button>
+          <button type="button" id="diff-challenge" onclick="setDifficulty('challenge')"
+                  class="diff-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition">
+            🚀 Challenge (10×10)
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Play Area: Responsive Grid + Word Bank -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left / Top: Letter Grid Card -->
+      <section class="lg:col-span-7 bg-white rounded-3xl shadow-sm border-2 border-sky-100 p-4 sm:p-6 flex flex-col items-center">
+        <!-- Direction Helper Pill -->
+        <div class="w-full flex items-center justify-between mb-3 px-1">
+          <span id="directionHintBadge" class="text-xs sm:text-sm font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+            Directions: Across ➡️ &amp; Down ⬇️
+          </span>
+          <span id="tapModeIndicator" class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-full hidden">
+            Tap ending letter!
+          </span>
+        </div>
+
+        <!-- Interactive Grid + SVG Capsule Layer -->
+        <div id="gridOuterBox" class="w-full max-w-[460px] aspect-square bg-sky-50/70 p-2.5 sm:p-3.5 rounded-3xl border-2 border-sky-200 shadow-inner flex items-center justify-center">
+          <div id="gridWrapper" class="w-full h-full relative">
+            <!-- SVG Overlay for Continuous Rounded Capsules (Found + Active Drag) -->
+            <svg id="capsuleSvg" class="absolute inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></svg>
+            <!-- Letter Cells Grid -->
+            <div id="letterGrid" class="w-full h-full grid relative z-10" role="grid" aria-label="Word search letter grid"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar under Grid -->
+        <div class="w-full max-w-[460px] mt-4 flex flex-wrap items-center justify-center gap-2.5">
+          <button id="btnHint" type="button" onclick="triggerProgressiveHint()"
+                  class="btn-tactile flex-1 min-w-[135px] bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold py-3 px-4 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2 border-b-4 border-amber-500">
+            <span>💡</span>
+            <span id="hintBtnLabel">Hint</span>
+          </button>
+
+          <button id="btnNewPuzzle" type="button" onclick="generateNewPuzzle(true)"
+                  class="btn-tactile flex-1 min-w-[145px] bg-sky-500 hover:bg-sky-400 text-white font-extrabold py-3 px-4 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2 border-b-4 border-sky-700">
+            <span>🔄</span>
+            <span>New Puzzle</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right / Bottom: Words to Find Card -->
+      <aside class="lg:col-span-5 bg-white rounded-3xl shadow-sm border-2 border-sky-100 p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+            <span>📋</span>
+            <span>Words to Find</span>
+          </h2>
+          <span id="progressBadge" class="bg-emerald-100 text-emerald-800 font-extrabold text-sm sm:text-base px-3.5 py-1 rounded-full border border-emerald-200">
+            0 of 6 found
+          </span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-500 font-semibold mb-4 flex items-center gap-1.5">
+          <span>🗣️</span>
+          <span>Tap any word below to hear it read aloud!</span>
+        </p>
+
+        <!-- Word Pills Container -->
+        <div id="wordBankList" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Hint Status Box (appears when student uses Progressive Hints) -->
+        <div id="hintFeedbackBox" class="hidden mt-4 bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-sm font-bold text-amber-900 flex items-start gap-2">
+          <span class="text-lg leading-none">💡</span>
+          <span id="hintFeedbackText">Hint message</span>
+        </div>
+
+        <!-- Teacher / Classroom Quick Tip -->
+        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400 font-bold">
+          <span>Mr. Fung Web Games</span>
+          <button type="button" onclick="openCustomModal()" class="text-sky-600 hover:text-sky-800 underline">
+            Share Custom Spelling Link 🔗
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       CUSTOM WORDS & TEACHER SHARE MODAL
+       ===================================================================== -->
+  <div id="customModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-2 border-sky-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="customModalTitle" class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+          <span>✏️</span>
+          <span>Custom Words &amp; Share Link</span>
+        </h2>
+        <button type="button" onclick="closeCustomModal()" aria-label="Close modal"
+                class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-sm text-slate-600 font-semibold mb-4">
+        Enter your own spelling or vocabulary words (one word per line, 2–8 letters each, at least 3 words).
+      </p>
+
+      <!-- Optional Puzzle Title -->
+      <div class="mb-3">
+        <label for="customTitleInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+          Puzzle Title (Optional)
+        </label>
+        <input id="customTitleInput" type="text" maxlength="36" placeholder="e.g., Week 4 Spelling Words"
+               class="w-full rounded-2xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none px-3.5 py-2.5 text-sm sm:text-base font-bold text-slate-800" />
+      </div>
+
+      <!-- Word List Textarea -->
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1">
+          <label for="customWordsTextarea" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            Your Words (1 per line)
+          </label>
+          <span id="customWordCountHint" class="text-xs font-bold text-sky-700">
+            Uses up to 6 words in Medium
+          </span>
+        </div>
+        <textarea id="customWordsTextarea" rows="6" placeholder="CAT&#10;DOG&#10;FISH&#10;BOOK&#10;STAR&#10;TREE"
+                  class="w-full rounded-2xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none p-3.5 text-base font-bold text-slate-800 uppercase tracking-wide"></textarea>
+        <p id="customErrorMsg" class="hidden text-xs font-extrabold text-rose-600 mt-1.5"></p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-2.5 mt-4">
+        <button type="button" onclick="applyCustomWords()"
+                class="btn-tactile flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold py-3 px-4 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-1.5 border-b-4 border-emerald-700">
+          <span>▶</span>
+          <span>Make My Puzzle</span>
+        </button>
+
+        <button type="button" onclick="copyShareableStudentLink()"
+                class="btn-tactile flex-1 bg-sky-500 hover:bg-sky-400 text-white font-extrabold py-3 px-4 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-1.5 border-b-4 border-sky-700">
+          <span>🔗</span>
+          <span>Copy Student Link</span>
+        </button>
+      </div>
+
+      <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+        <button type="button" onclick="resetToClassWords()"
+                class="text-xs sm:text-sm font-extrabold text-slate-500 hover:text-slate-800 flex items-center gap-1 py-1">
+          <span>↺</span>
+          <span>Reset to Class Words</span>
+        </button>
+        <span class="text-xs text-slate-400 font-semibold">Links save words &amp; settings!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CELEBRATION MODAL
+       ===================================================================== -->
+  <div id="celebrationModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="celebTitle">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 text-center shadow-2xl border-4 border-amber-300 transform transition-all">
+      <div class="text-4xl sm:text-5xl mb-2 tracking-widest" aria-hidden="true">★ ★ ★</div>
+      <h2 id="celebTitle" class="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">
+        Great Job! 🎉
+      </h2>
+      <p id="celebSubtitle" class="text-slate-600 font-bold text-base sm:text-lg mb-6">
+        You found all 6 words!
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button type="button" onclick="playAgainFromCelebration()"
+                class="btn-tactile flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold py-3.5 px-4 rounded-2xl text-base flex items-center justify-center gap-2 border-b-4 border-emerald-700">
+          <span>▶</span>
+          <span>Play Again</span>
+        </button>
+        <button type="button" onclick="nextThemeFromCelebration()"
+                class="btn-tactile flex-1 bg-sky-500 hover:bg-sky-400 text-white font-extrabold py-3.5 px-4 rounded-2xl text-base flex items-center justify-center gap-2 border-b-4 border-sky-700">
+          <span>🔀</span>
+          <span>Next Theme</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PRINTABLE CLASSROOM WORKSHEET (Visible ONLY in @media print)
+       ===================================================================== -->
+  <section id="printWorksheet" aria-hidden="true">
+    <div class="print-header-line">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px;">
+        <h1 id="printTitle" style="font-size: 24px; font-weight: 800; margin: 0;">Word Search Fun!</h1>
+        <span id="printDifficultyTag" style="font-size: 13px; font-weight: 700;">Medium (8×8)</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 700;">
+        <span>Name: ____________________________________</span>
+        <span>Date: ______________________</span>
       </div>
     </div>
 
-    <!-- Print-only word list: populated from the current puzzle, shown only on paper -->
-    <div class="print-sheet" id="printSheet" aria-hidden="true"></div>
+    <p id="printInstructions" style="font-size: 14px; font-weight: 700; margin: 0 0 14px 0; text-align: center;">
+      Circle each word from the Word Bank hiding across (→) or down (↓) in the puzzle!
+    </p>
 
-    <div class="win" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
-      <div class="win-card" id="winCard">
-        <div class="big-stars" aria-hidden="true">★ ★ ★</div>
-        <h2 id="winTitle">Great Job! 🎉</h2>
-        <p>You found all the words. Super searching!</p>
-        <button class="btn btn-new" id="againBtn" type="button">▶ Play Again</button>
+    <!-- Print Table Grid -->
+    <table id="printGridTable" class="print-grid-table"></table>
+
+    <!-- Print Word Bank -->
+    <div class="print-word-box">
+      <div style="font-size: 16px; font-weight: 800; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;">
+        Word Bank
+      </div>
+      <div id="printWordBankGrid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 18px; font-size: 16px; font-weight: 700;">
       </div>
     </div>
 
-    <script>
-      (function () {
-        "use strict";
+    <div style="margin-top: 14px; text-align: right; font-size: 11px; color: #475569;">
+      Word Search Fun! • Mr. Fung Web Games
+    </div>
+  </section>
 
-        // Short, simple school & classroom words for ages 5–6.
-        var BANK = [
-          { w: "PEN",    e: "🖊️" },
-          { w: "BOOK",   e: "📚" },
-          { w: "MAP",    e: "🗺️" },
-          { w: "BUS",    e: "🚌" },
-          { w: "BAG",    e: "🎒" },
-          { w: "ART",    e: "🎨" },
-          { w: "GYM",    e: "🏃" },
-          { w: "DESK",   e: "✏️" },
-          { w: "READ",   e: "📖" },
-          { w: "BELL",   e: "🔔" },
-          { w: "PLAY",   e: "🛝" },
-          { w: "MATH",   e: "🔢" },
-          { w: "RULER",  e: "📏" },
-          { w: "PAPER",  e: "📄" },
-          { w: "CHAIR",  e: "🪑" },
-          { w: "CLOCK",  e: "🕐" },
-          { w: "CRAYON", e: "🖍️" },
-          { w: "SCHOOL", e: "🏫" }
-        ];
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT
+       ===================================================================== -->
+  <script>
+    /**
+     * Built-in Classroom Word Bank Themes
+     */
+    const WORD_THEMES = {
+      school: {
+        label: 'School Words',
+        words: ['BOOK', 'DESK', 'PEN', 'READ', 'MATH', 'PLAY', 'GLUE', 'ART', 'BELL', 'STAR']
+      },
+      sight: {
+        label: 'Sight Words',
+        words: ['THE', 'AND', 'YOU', 'THAT', 'WAS', 'FOR', 'ARE', 'WITH', 'HIS', 'THEY', 'HAVE', 'THIS']
+      },
+      animals: {
+        label: 'Animals',
+        words: ['CAT', 'DOG', 'FROG', 'BEAR', 'LION', 'DUCK', 'FISH', 'BIRD', 'WOLF', 'DEER']
+      },
+      weather: {
+        label: 'Weather',
+        words: ['SUN', 'RAIN', 'SNOW', 'WIND', 'CLOUD', 'STORM', 'FOG', 'WARM', 'COLD', 'SKY']
+      },
+      space: {
+        label: 'Space',
+        words: ['MOON', 'STAR', 'MARS', 'ORBIT', 'EARTH', 'COMET', 'SOLAR', 'ROCKET', 'SUN', 'RING']
+      },
+      numbers_colors: {
+        label: 'Numbers & Colors',
+        words: ['RED', 'BLUE', 'GREEN', 'PINK', 'GOLD', 'ONE', 'TWO', 'FOUR', 'FIVE', 'NINE']
+      }
+    };
 
-        // Irregular words by lesson (Grade One — "Irregular Words for the Year").
-        // 1-letter words (I, a) are dropped when a lesson bank is built:
-        // a single letter can't be searched for in the grid.
-        var LESSONS = [
-          ["35", "Lesson 35a/b/c — short a review", "the I a said"],
-          ["36", "Lesson 36a/b — short i review", "to do of see"],
-          ["37", "Lesson 37a/b — short o review", "he be me from"],
-          ["38", "Lesson 38a/b — short a, i, o review", "the I a said to do of see he be me from"],
-          ["39", "Lesson 39a/b — short u review", "look book are was"],
-          ["40", "Lesson 40a/b — short e review", "you what have"],
-          ["41", "Lesson 41a/b — short vowels review", "the I a said to do of see he be me from look book are was you what have"],
-          ["42", "Lesson 42 — FLSZ spelling rule (ff, ll, ss, zz)", "your want"],
-          ["43", "Lesson 43 — -all, -oll, -ull", "your want go no so"],
-          ["44", "Lesson 44 — ck /k/", "your want go no so goes says"],
-          ["45", "Lesson 45 — sh /sh/", "your want go no so goes says she we"],
-          ["46", "Lesson 46 — voiced th /th/", "go no so goes says she we they their"],
-          ["47", "Lesson 47 — unvoiced th /th/", "goes says she we they their were"],
-          ["48", "Lesson 48 — ch /ch/", "she we they their were talk walk"],
-          ["49", "Lesson 49 — digraphs review 1", "goes says she we they their were walk talk"],
-          ["50", "Lesson 50 — wh /w/, ph /f/", "they their were walk talk could would should"],
-          ["51", "Lesson 51 — ng /n/", "were walk talk could would should or for"],
-          ["52", "Lesson 52 — n (ask in nk)", "walk talk could would should or for there where"],
-          ["53", "Lesson 53 — digraph review 2 (incl. CCCVC)", "could would should or for there where"],
-          ["54", "Lesson 54 — a_e /e/", "could would should or for there where who"],
-          ["55", "Lesson 55 — i_e /i/", "or for there where who by my"],
-          ["56", "Lesson 56 — o_e /o/", "there where who by my"],
-          ["57", "Lesson 57 — VCe review 1", "there where who by my"],
-          ["58", "Lesson 58 — u_e /u/, /yu/", "there where who by my one once"],
-          ["59", "Lesson 59 — VCe review 2", "who by my one once"],
-          ["60", "Lesson 60 — _ce /s/", "who by my one once"],
-          ["61", "Lesson 61 — _ge /j/", "could would should one once"],
-          ["62", "Lesson 62 — VCe review 3, VCs exceptions", "could would should who one once"],
-          ["63", "Lesson 63 — -es", "by my see one once two does"],
-          ["64", "Lesson 64 — -ed", "one once two does many any"],
-          ["65", "Lesson 65 — -ing", "two does many any been into"],
-          ["66", "Lesson 66 — closed and open syllables", "two does many any been into friend"],
-          ["67", "Lesson 67a/b — closed/closed", "many any been into friend because"],
-          ["68", "Lesson 68 — open/closed", "many any been into friend because"],
-          ["69", "Lesson 69 — tch /ch/", "been into friend because woman women"],
-          ["70", "Lesson 70 — dge /j/", "friend because woman women move"],
-          ["71", "Lesson 71 — tch /ch/, dge /j/ review", "woman women move"],
-          ["72", "Lesson 72 — long VCC (-ild, -old, -ind, -olt, -ost)", "woman women move both"],
-          ["73", "Lesson 73 — y /i/", "woman women move both four fourth"],
-          ["74", "Lesson 74 — y /e/", "move both four fourth forty"],
-          ["75", "Lesson 75 — -ie", "both four fourth forty people"],
-          ["76", "Lesson 76 — ending patterns review", "four fourth forty people"],
-          ["77", "Lesson 77 — or, ore /or/", "four fourth forty people pretty"],
-          ["78", "Lesson 78 — ar /ar/, or, ore /or/", "four fourth forty people pretty nothing"]
-        ];
-        var LESSON_ICONS = ["📖", "🔤", "⭐", "🌈", "🍎", "🎈"];
+    const THEME_ORDER = ['school', 'sight', 'animals', 'weather', 'space', 'numbers_colors'];
 
-        var SIZE = 8;          // small, easy grid
-        var WORD_COUNT = 6;    // six words per puzzle (class & custom words)
-        var MAX_LESSON_WORDS = 10; // lesson puzzles grow up to 10 words
-        var puzzleTarget = WORD_COUNT; // words to place in the next puzzle
-        var FILLER = "ABCDEFGHIJKLMNOPRSTUW";
-        var COLOR_VARS = ["--c0", "--c1", "--c2", "--c3", "--c4", "--c5", "--c6", "--c7", "--c8", "--c9"];
-        var CUSTOM_ICONS = ["⭐", "🌈", "🍎", "🎈", "🐾", "🌟"];
+    /**
+     * Difficulty Configuration
+     */
+    const DIFFICULTY_CONFIG = {
+      easy: {
+        label: 'Easy (6×6)',
+        size: 6,
+        wordCount: 4,
+        minLen: 2,
+        maxLen: 5,
+        allowDiagonal: false,
+        directions: [
+          { dr: 0, dc: 1, name: 'across' }, // Left-to-right
+          { dr: 1, dc: 0, name: 'down' }    // Top-to-bottom
+        ]
+      },
+      medium: {
+        label: 'Medium (8×8)',
+        size: 8,
+        wordCount: 6,
+        minLen: 2,
+        maxLen: 8,
+        allowDiagonal: false,
+        directions: [
+          { dr: 0, dc: 1, name: 'across' },
+          { dr: 1, dc: 0, name: 'down' }
+        ]
+      },
+      challenge: {
+        label: 'Challenge (10×10)',
+        size: 10,
+        wordCount: 8,
+        minLen: 3,
+        maxLen: 8,
+        allowDiagonal: true,
+        directions: [
+          { dr: 0, dc: 1, name: 'across' },
+          { dr: 1, dc: 0, name: 'down' },
+          { dr: 1, dc: 1, name: 'diagonal' } // Top-left to bottom-right
+        ]
+      }
+    };
 
-        var activeBank = BANK; // words the next puzzle is built from
-        var customBank = [];
-        var usingCustom = false;
-        var currentMode = "class"; // "class" | "lesson" | "custom"
-        var currentLesson = null;  // LESSONS entry when currentMode === "lesson"
+    /**
+     * Kid-Friendly Pastel Color Palette for Highlight Capsules & Word Bank Badges
+     */
+    const PASTEL_PALETTE = [
+      { fill: 'rgba(253, 224, 71, 0.62)', stroke: '#eab308', bgClass: 'bg-yellow-200 border-yellow-400 text-yellow-950' },   // Sunny Yellow
+      { fill: 'rgba(134, 239, 172, 0.62)', stroke: '#22c55e', bgClass: 'bg-emerald-200 border-emerald-400 text-emerald-950' }, // Mint Green
+      { fill: 'rgba(125, 211, 252, 0.62)', stroke: '#0ea5e9', bgClass: 'bg-sky-200 border-sky-400 text-sky-950' },             // Sky Blue
+      { fill: 'rgba(216, 180, 254, 0.62)', stroke: '#a855f7', bgClass: 'bg-purple-200 border-purple-400 text-purple-950' },    // Soft Lavender
+      { fill: 'rgba(253, 186, 116, 0.62)', stroke: '#f97316', bgClass: 'bg-orange-200 border-orange-400 text-orange-950' },    // Warm Peach
+      { fill: 'rgba(253, 164, 175, 0.62)', stroke: '#f43f5e', bgClass: 'bg-rose-200 border-rose-400 text-rose-950' },          // Coral Pink
+      { fill: 'rgba(94, 234, 212, 0.62)',  stroke: '#14b8a6', bgClass: 'bg-teal-200 border-teal-400 text-teal-950' },          // Soft Teal
+      { fill: 'rgba(196, 181, 253, 0.62)', stroke: '#6366f1', bgClass: 'bg-indigo-200 border-indigo-400 text-indigo-950' }     // Periwinkle
+    ];
 
-        var gridEl = document.getElementById("grid");
-        var listEl = document.getElementById("wordList");
-        var noteEl = document.getElementById("wordsNote");
-        var starsEl = document.getElementById("stars");
-        var progressEl = document.getElementById("progressText");
-        var subEl = document.getElementById("subText");
-        var winEl = document.getElementById("winOverlay");
-        var winCard = document.getElementById("winCard");
-        var printSheetEl = document.getElementById("printSheet");
-        var printBtn = document.getElementById("printBtn");
-        var customInput = document.getElementById("customInput");
-        var customError = document.getElementById("customError");
-        var customStatus = document.getElementById("customStatus");
-        var useClassBtn = document.getElementById("useClassBtn");
-        var lessonSelect = document.getElementById("lessonSelect");
+    /**
+     * Kid-safe filler filter list (prevents accidental inappropriate 3-4 letter sequences)
+     */
+    const BLOCKED_SUBSTRINGS = [
+      'ASS', 'BAD', 'CUM', 'DAM', 'DIK', 'FAG', 'FUK', 'FUC', 'GAY', 'GOD',
+      'HEL', 'HOE', 'JEW', 'KIL', 'KKK', 'LSD', 'NIG', 'PEE', 'PIS', 'POO',
+      'POT', 'SEX', 'SHT', 'SIN', 'TIT', 'WTF', 'XXX'
+    ];
 
-        var puzzleWords = [];   // [{w, e, cells:[{r,c}], found}]
-        var cellEls = [];       // SIZE x SIZE elements
-        var foundCount = 0;
+    /**
+     * Application State
+     */
+    const state = {
+      themeKey: 'school',
+      customTitle: '',
+      customWords: [], // Array of uppercase strings when themeKey === 'custom'
+      difficulty: 'medium',
+      letterCase: 'upper', // 'upper' | 'lower'
+      soundOn: true,
 
-        // ---- Sound effects (Web Audio — no files to load) ----
-        var soundOn = true;
-        var audioCtx = null;
-        var soundBtn = document.getElementById("soundBtn");
+      // Puzzle data
+      gridSize: 8,
+      grid: [],           // 2D array of uppercase letters
+      placedWords: [],    // [{ word, cells: [{r, c}], found: false, colorIdx: 0 }]
 
-        function getAudio() {
-          if (!soundOn) return null;
-          try {
-            if (!audioCtx) {
-              var AC = window.AudioContext || window.webkitAudioContext;
-              if (!AC) return null;
-              audioCtx = new AC();
+      // Interaction state (Drag + Tap-Start/Tap-End)
+      isDragging: false,
+      dragStartCell: null, // {r, c}
+      currentSelection: [], // [{r, c}]
+      tapAnchorCell: null, // {r, c} for tap-first -> tap-last mode
+      pointerMoved: false,
+
+      // Progressive 3-Step Hint tracking
+      hintTargetWord: null,
+      hintStep: 0 // 0 = none, 1 = word bank highlight + speak, 2 = first cell pulse, 3 = full path reveal
+    };
+
+    // =========================================================================
+    // WEB AUDIO API SOUND SYNTHESIZER (Zero external audio files)
+    // =========================================================================
+    let audioCtx = null;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration = 0.12, type = 'sine', volume = 0.14, delay = 0) {
+      if (!state.soundOn) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    function sfxSelectStep(stepIndex = 0) {
+      // Gentle ascending pentatonic pop as child drags across letters
+      const scale = [392.0, 440.0, 493.88, 587.33, 659.25, 783.99, 880.0, 987.77];
+      const freq = scale[Math.min(stepIndex, scale.length - 1)];
+      playTone(freq, 0.09, 'sine', 0.10, 0);
+    }
+
+    function sfxWordFound() {
+      // Cheerful 3-note major triad chime
+      playTone(523.25, 0.16, 'triangle', 0.16, 0);     // C5
+      playTone(659.25, 0.16, 'triangle', 0.16, 0.09);  // E5
+      playTone(783.99, 0.28, 'triangle', 0.18, 0.18);  // G5
+    }
+
+    function sfxPuzzleComplete() {
+      // Celebratory fanfare
+      const notes = [
+        { f: 523.25, t: 0.00, d: 0.14 },
+        { f: 659.25, t: 0.11, d: 0.14 },
+        { f: 783.99, t: 0.22, d: 0.14 },
+        { f: 1046.50, t: 0.34, d: 0.42 }
+      ];
+      notes.forEach(n => playTone(n.f, n.d, 'triangle', 0.20, n.t));
+    }
+
+    function sfxHint() {
+      playTone(587.33, 0.14, 'sine', 0.13, 0);
+      playTone(880.00, 0.20, 'sine', 0.13, 0.10);
+    }
+
+    // =========================================================================
+    // TEXT-TO-SPEECH (WEB SPEECH API) FOR EARLY READERS
+    // =========================================================================
+    function speakText(text, rate = 0.92) {
+      if (!state.soundOn) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text.toLowerCase());
+        utterance.rate = rate;
+        utterance.pitch = 1.08;
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        // Fallback silently if speechSynthesis is blocked
+      }
+    }
+
+    function handleWordBankClick(wordObj, idx) {
+      // Speak the word aloud clearly for early readers
+      speakText(wordObj.word, 0.88);
+      playTone(523.25, 0.10, 'sine', 0.10, 0);
+
+      const pill = document.getElementById(`word-pill-${idx}`);
+      if (pill) {
+        pill.classList.remove('word-speaking');
+        void pill.offsetWidth; // trigger reflow
+        pill.classList.add('word-speaking');
+        setTimeout(() => pill.classList.remove('word-speaking'), 1300);
+      }
+    }
+
+    // =========================================================================
+    // URL QUERY PARAMETER PARSING & SHAREABLE LINKS
+    // =========================================================================
+    function loadStateFromURL() {
+      const params = new URLSearchParams(window.location.search);
+
+      const diffParam = params.get('diff');
+      if (diffParam && DIFFICULTY_CONFIG[diffParam]) {
+        state.difficulty = diffParam;
+      }
+
+      const caseParam = params.get('case');
+      if (caseParam === 'lower' || caseParam === 'upper') {
+        state.letterCase = caseParam;
+      }
+
+      const titleParam = params.get('title');
+      if (titleParam) {
+        state.customTitle = titleParam.trim().slice(0, 36);
+      }
+
+      const wordsParam = params.get('words');
+      if (wordsParam) {
+        const parsed = sanitizeWordList(wordsParam.split(','));
+        if (parsed.length >= 3) {
+          state.customWords = parsed;
+          state.themeKey = 'custom';
+          return;
+        }
+      }
+
+      const themeParam = params.get('theme');
+      if (themeParam && WORD_THEMES[themeParam]) {
+        state.themeKey = themeParam;
+      }
+    }
+
+    function buildShareableURL() {
+      const url = new URL(window.location.href.split('?')[0]);
+      url.searchParams.set('diff', state.difficulty);
+      url.searchParams.set('case', state.letterCase);
+
+      if (state.themeKey === 'custom' && state.customWords.length >= 3) {
+        url.searchParams.set('words', state.customWords.join(',').toLowerCase());
+        if (state.customTitle) {
+          url.searchParams.set('title', state.customTitle);
+        }
+      } else {
+        url.searchParams.set('theme', state.themeKey);
+      }
+      return url.toString();
+    }
+
+    function copyShareableStudentLink() {
+      // First parse whatever is currently in the modal textarea if valid
+      const rawText = document.getElementById('customWordsTextarea').value;
+      const titleVal = document.getElementById('customTitleInput').value.trim();
+      const parsed = sanitizeWordList(rawText.split(/[\n,]+/));
+
+      if (parsed.length >= 3) {
+        state.customWords = parsed;
+        state.customTitle = titleVal;
+        state.themeKey = 'custom';
+        syncThemeDropdown();
+        generateNewPuzzle(false);
+      }
+
+      const shareUrl = buildShareableURL();
+      copyTextToClipboard(shareUrl);
+      showToast('🔗 Student puzzle link copied to clipboard!');
+    }
+
+    function copyTextToClipboard(text) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {
+        // Ignore
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // =========================================================================
+    // WORD SANITIZATION & SMART PUZZLE GENERATOR
+    // =========================================================================
+    function sanitizeWordList(rawArray) {
+      const seen = new Set();
+      const cleaned = [];
+      for (const item of rawArray) {
+        const w = item.replace(/[^a-zA-Z]/g, '').toUpperCase();
+        if (w.length >= 2 && w.length <= 8 && !seen.has(w)) {
+          seen.add(w);
+          cleaned.push(w);
+        }
+      }
+      return cleaned;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getCandidateWordsForCurrentSettings() {
+      const cfg = DIFFICULTY_CONFIG[state.difficulty];
+      let pool = [];
+
+      if (state.themeKey === 'custom' && state.customWords.length >= 3) {
+        pool = [...state.customWords];
+      } else {
+        pool = [...WORD_THEMES[state.themeKey].words];
+      }
+
+      // Filter by difficulty length bounds (with graceful fallback for custom lists)
+      let filtered = pool.filter(w => w.length >= cfg.minLen && w.length <= cfg.maxLen && w.length <= cfg.size);
+      if (filtered.length < 3) {
+        filtered = pool.filter(w => w.length <= cfg.size);
+      }
+
+      const selected = shuffleArray(filtered).slice(0, cfg.wordCount);
+      // Place longer words first so backtracking succeeds cleanly
+      selected.sort((a, b) => b.length - a.length);
+      return selected;
+    }
+
+    function generateNewPuzzle(announce = false) {
+      const cfg = DIFFICULTY_CONFIG[state.difficulty];
+      const size = cfg.size;
+      state.gridSize = size;
+      state.tapAnchorCell = null;
+      state.isDragging = false;
+      state.currentSelection = [];
+      resetHintState();
+
+      const wordsToPlace = getCandidateWordsForCurrentSettings();
+      let bestGrid = null;
+      let bestPlaced = [];
+
+      // Try up to 40 board layouts to ensure all words fit cleanly
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const board = Array.from({ length: size }, () => Array(size).fill(''));
+        const placed = [];
+
+        if (backtrackPlaceWords(board, wordsToPlace, 0, cfg.directions, placed)) {
+          bestGrid = board;
+          bestPlaced = placed;
+          break;
+        }
+        if (placed.length > bestPlaced.length) {
+          bestGrid = board;
+          bestPlaced = placed;
+        }
+      }
+
+      // Fill remaining cells safely without accidental duplicate words or profanity
+      fillEmptyCellsSafely(bestGrid, bestPlaced.map(p => p.word));
+
+      // Sort displayed word bank alphabetically or preserve clean readable order
+      bestPlaced.sort((a, b) => a.word.localeCompare(b.word));
+      bestPlaced.forEach((item, idx) => {
+        item.colorIdx = idx % PASTEL_PALETTE.length;
+        item.found = false;
+      });
+
+      state.grid = bestGrid;
+      state.placedWords = bestPlaced;
+
+      updateHeaderUI();
+      renderGrid();
+      renderWordBank();
+      updateProgressUI();
+
+      // Defer SVG capsule draw until layout settles
+      requestAnimationFrame(() => renderCapsules());
+
+      if (announce) {
+        playTone(659.25, 0.10, 'sine', 0.12, 0);
+        showToast('🔄 New puzzle ready!');
+      }
+    }
+
+    function backtrackPlaceWords(board, words, index, directions, placed) {
+      if (index >= words.length) return true;
+
+      const word = words[index];
+      const size = board.length;
+      const candidates = [];
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          for (const dir of directions) {
+            const endR = r + dir.dr * (word.length - 1);
+            const endC = c + dir.dc * (word.length - 1);
+            if (endR < 0 || endR >= size || endC < 0 || endC >= size) continue;
+
+            let fits = true;
+            let overlaps = 0;
+            for (let k = 0; k < word.length; k++) {
+              const nr = r + dir.dr * k;
+              const nc = c + dir.dc * k;
+              const existing = board[nr][nc];
+              if (existing !== '' && existing !== word[k]) {
+                fits = false;
+                break;
+              }
+              if (existing === word[k]) overlaps++;
             }
-            if (audioCtx.state === "suspended") audioCtx.resume();
-            return audioCtx;
-          } catch (e) { return null; }
-        }
 
-        function tone(freq, delay, dur, type, vol) {
-          var ctx = getAudio();
-          if (!ctx) return;
-          var t0 = ctx.currentTime + (delay || 0);
-          var osc = ctx.createOscillator();
-          var gain = ctx.createGain();
-          osc.type = type || "sine";
-          osc.frequency.setValueAtTime(freq, t0);
-          gain.gain.setValueAtTime(0.0001, t0);
-          gain.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(t0); osc.stop(t0 + dur + 0.05);
-        }
-
-        function playTick(len) { tone(500 + Math.min(len, 8) * 45, 0, 0.07, "sine", 0.06); }
-        function playPop() { tone(620, 0, 0.09, "triangle", 0.10); tone(880, 0.05, 0.08, "triangle", 0.07); }
-        function playFound() {
-          tone(523.25, 0, 0.18, "triangle", 0.14);
-          tone(659.25, 0.07, 0.18, "triangle", 0.14);
-          tone(783.99, 0.14, 0.26, "triangle", 0.15);
-        }
-        function playWin() {
-          var notes = [523.25, 659.25, 783.99, 1046.5];
-          for (var i = 0; i < notes.length; i++) tone(notes[i], i * 0.11, 0.24, "triangle", 0.14);
-          tone(523.25, 0.46, 0.5, "sine", 0.10);
-          tone(659.25, 0.46, 0.5, "sine", 0.10);
-          tone(783.99, 0.46, 0.5, "sine", 0.10);
-          tone(1046.5, 0.46, 0.55, "sine", 0.11);
-        }
-        function playHintSound() { tone(880, 0, 0.14, "sine", 0.10); tone(1318.5, 0.09, 0.22, "sine", 0.09); }
-        function playShuffleSound() { tone(392, 0, 0.09, "triangle", 0.10); tone(523.25, 0.06, 0.09, "triangle", 0.10); tone(659.25, 0.12, 0.14, "triangle", 0.11); }
-        function playErrorSound() { tone(220, 0, 0.16, "sine", 0.08); tone(185, 0.12, 0.22, "sine", 0.08); }
-        function playMissSound() { tone(300, 0, 0.10, "sine", 0.05); tone(260, 0.07, 0.12, "sine", 0.05); }
-
-        soundBtn.addEventListener("click", function () {
-          soundOn = !soundOn;
-          soundBtn.textContent = soundOn ? "🔊 Sound On" : "🔇 Sound Off";
-          soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
-          if (soundOn) playPop();
-        });
-        // Unlock audio on the first tap/click anywhere (browser autoplay rule).
-        document.addEventListener("pointerdown", function unlock() {
-          getAudio();
-          document.removeEventListener("pointerdown", unlock);
-        });
-
-        function rand(n) { return Math.floor(Math.random() * n); }
-        function shuffle(arr) {
-          var a = arr.slice();
-          for (var i = a.length - 1; i > 0; i--) {
-            var j = rand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t;
-          }
-          return a;
-        }
-
-        function tryPlace(grid, word) {
-          for (var attempt = 0; attempt < 80; attempt++) {
-            var horiz = Math.random() < 0.5;
-            var dr = horiz ? 0 : 1, dc = horiz ? 1 : 0;
-            var r = rand(SIZE), c = rand(SIZE);
-            var endR = r + dr * (word.length - 1), endC = c + dc * (word.length - 1);
-            if (endR >= SIZE || endC >= SIZE) continue;
-            var ok = true, cells = [];
-            for (var i = 0; i < word.length; i++) {
-              var rr = r + dr * i, cc = c + dc * i;
-              if (grid[rr][cc] !== "" && grid[rr][cc] !== word[i]) { ok = false; break; }
-              cells.push({ r: rr, c: cc });
-            }
-            if (!ok) continue;
-            for (var k = 0; k < word.length; k++) grid[cells[k].r][cells[k].c] = word[k];
-            return cells;
-          }
-          return null;
-        }
-
-        function buildPuzzle() {
-          for (var round = 0; round < 150; round++) {
-            var grid = [], r, c;
-            for (r = 0; r < SIZE; r++) { grid.push([]); for (c = 0; c < SIZE; c++) grid[r].push(""); }
-            var picks = shuffle(activeBank).slice(0, Math.min(puzzleTarget, activeBank.length));
-            // Longest words first — they are hardest to place.
-            picks.sort(function (a, b) { return b.w.length - a.w.length; });
-            var placed = [], failed = false;
-            for (var i = 0; i < picks.length; i++) {
-              var cells = tryPlace(grid, picks[i].w);
-              if (!cells) { failed = true; break; }
-              placed.push({ w: picks[i].w, e: picks[i].e, review: !!picks[i].review, cells: cells, found: false });
-            }
-            if (failed) continue;
-            for (r = 0; r < SIZE; r++)
-              for (c = 0; c < SIZE; c++)
-                if (grid[r][c] === "") grid[r][c] = FILLER[rand(FILLER.length)];
-            // Keep the word list in a friendly reading order (by length, then A–Z).
-            placed.sort(function (a, b) { return a.w.length - b.w.length || (a.w < b.w ? -1 : 1); });
-            return { grid: grid, words: placed };
-          }
-          return null;
-        }
-
-        function updatePrintSheet() {
-          if (!printSheetEl) return;
-          printSheetEl.innerHTML = "";
-          var heading = document.createElement("h1");
-          heading.textContent = "Word Search — Words to Find";
-          printSheetEl.appendChild(heading);
-          var sub = document.createElement("p");
-          sub.className = "print-sub";
-          if (currentMode === "lesson" && currentLesson) sub.textContent = currentLesson[1];
-          else if (currentMode === "custom") sub.textContent = "My Own Words";
-          else sub.textContent = "School Words";
-          printSheetEl.appendChild(sub);
-          var ul = document.createElement("ul");
-          ul.className = "print-list";
-          puzzleWords.forEach(function (pw) {
-            var li = document.createElement("li");
-            var pic = document.createElement("span");
-            pic.className = "print-pic"; pic.textContent = pw.e; pic.setAttribute("aria-hidden", "true");
-            var word = document.createElement("span");
-            word.className = "print-word"; word.textContent = pw.w;
-            li.appendChild(pic); li.appendChild(word);
-            if (pw.review) {
-              var rev = document.createElement("span");
-              rev.className = "print-review"; rev.textContent = "review";
-              li.appendChild(rev);
-            }
-            var box = document.createElement("span");
-            box.className = "print-box"; box.setAttribute("aria-hidden", "true");
-            li.appendChild(box);
-            ul.appendChild(li);
-          });
-          printSheetEl.appendChild(ul);
-          var note = document.createElement("p");
-          note.className = "print-note";
-          note.textContent = "Find each word in the puzzle. Tick the box when you find it!";
-          printSheetEl.appendChild(note);
-        }
-
-        function render(puzzle) {
-          puzzleWords = puzzle.words;
-          foundCount = 0;
-          gridEl.innerHTML = "";
-          cellEls = [];
-          for (var r = 0; r < SIZE; r++) {
-            cellEls.push([]);
-            for (var c = 0; c < SIZE; c++) {
-              var d = document.createElement("div");
-              d.className = "cell";
-              d.textContent = puzzle.grid[r][c];
-              d.dataset.r = r; d.dataset.c = c;
-              d.setAttribute("role", "gridcell");
-              gridEl.appendChild(d);
-              cellEls[r].push(d);
+            if (fits) {
+              candidates.push({ r, c, dir, overlaps });
             }
           }
-          listEl.innerHTML = "";
-          puzzleWords.forEach(function (pw, idx) {
-            var li = document.createElement("li");
-            li.className = "word-item";
-            li.id = "word-" + pw.w;
-            var pic = document.createElement("span");
-            pic.className = "pic"; pic.textContent = pw.e; pic.setAttribute("aria-hidden", "true");
-            var txt = document.createElement("span");
-            txt.className = "word-text"; txt.textContent = pw.w;
-            li.appendChild(pic); li.appendChild(txt);
-            if (pw.review) {
-              var tag = document.createElement("span");
-              tag.className = "tag"; tag.textContent = "review";
-              li.appendChild(tag);
+        }
+      }
+
+      // Shuffle candidates while lightly favoring clean layouts
+      const shuffled = shuffleArray(candidates);
+
+      for (const cand of shuffled) {
+        const changedCells = [];
+        const wordCells = [];
+        for (let k = 0; k < word.length; k++) {
+          const nr = cand.r + cand.dir.dr * k;
+          const nc = cand.c + cand.dir.dc * k;
+          wordCells.push({ r: nr, c: nc });
+          if (board[nr][nc] === '') {
+            board[nr][nc] = word[k];
+            changedCells.push({ r: nr, c: nc });
+          }
+        }
+
+        placed.push({ word, cells: wordCells });
+        if (backtrackPlaceWords(board, words, index + 1, directions, placed)) {
+          return true;
+        }
+
+        // Backtrack
+        placed.pop();
+        for (const cell of changedCells) {
+          board[cell.r][cell.c] = '';
+        }
+      }
+
+      return false;
+    }
+
+    function fillEmptyCellsSafely(board, targetWords) {
+      const size = board.length;
+      // Slightly weight common classroom letters for natural-looking grids
+      const alphabet = 'AAAAAAAAABBBCCCDDDDEEEEEEEEEFFFGGGHHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPPQRRRRRRSSSSSSTTTTTTUUUUVVWWXYYZ';
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (board[r][c] === '') {
+            let chosen = 'E';
+            for (let tries = 0; tries < 25; tries++) {
+              const candidate = alphabet[Math.floor(Math.random() * alphabet.length)];
+              board[r][c] = candidate;
+              if (!createsAccidentalWord(board, r, c, targetWords)) {
+                chosen = candidate;
+                break;
+              }
             }
-            var check = document.createElement("span");
-            check.className = "check"; check.textContent = "✓"; check.setAttribute("aria-hidden", "true");
-            li.appendChild(check);
-            li.style.setProperty("--word-color", "var(" + COLOR_VARS[idx % COLOR_VARS.length] + ")");
-            listEl.appendChild(li);
-          });
-          // In lesson mode, say plainly which words are this lesson's own and
-          // which are review words borrowed from nearby lessons to reach 6.
-          var reviewWords = puzzleWords.filter(function (pw) { return pw.review; });
-          if (currentMode === "lesson" && currentLesson && reviewWords.length) {
-            var ownWords = puzzleWords.filter(function (pw) { return !pw.review; });
-            noteEl.innerHTML = "";
-            var strong = document.createElement("strong");
-            strong.textContent = currentLesson[1].split(" — ")[0] + " words: ";
-            noteEl.appendChild(strong);
-            noteEl.appendChild(document.createTextNode(
-              ownWords.map(function (pw) { return pw.w; }).join(", ") +
-              ". The words marked “review” (" +
-              reviewWords.map(function (pw) { return pw.w; }).join(", ") +
-              ") come from nearby lessons, so this puzzle has 6 words to find."
-            ));
-            noteEl.hidden = false;
-          } else {
-            noteEl.textContent = "";
-            noteEl.hidden = true;
+            board[r][c] = chosen;
           }
-          updateProgress();
-          updatePrintSheet();
         }
+      }
+    }
 
-        function updateProgress() {
-          var s = "";
-          for (var i = 0; i < puzzleWords.length; i++)
-            s += '<span class="' + (i < foundCount ? "on" : "off") + '">★</span>';
-          starsEl.innerHTML = s;
-          progressEl.textContent = foundCount + " of " + puzzleWords.length + " found";
+    function createsAccidentalWord(board, r, c, targetWords) {
+      const size = board.length;
+      const lines = [];
+
+      // Row string
+      lines.push(board[r].join(''));
+      // Col string
+      let colStr = '';
+      for (let i = 0; i < size; i++) colStr += board[i][c];
+      lines.push(colStr);
+
+      for (const line of lines) {
+        for (const bad of BLOCKED_SUBSTRINGS) {
+          if (line.includes(bad)) return true;
         }
-
-        function newPuzzle() {
-          var p = buildPuzzle();
-          if (p) render(p);
-          winEl.classList.remove("show");
-          clearSelection();
-        }
-
-        // ---- Selection (drag across or down) ----
-        var selecting = false, startCell = null, lineCells = [];
-
-        function cellFromPoint(x, y) {
-          var el = document.elementFromPoint(x, y);
-          while (el && !(el.classList && el.classList.contains("cell"))) el = el.parentElement;
-          return el ? { r: +el.dataset.r, c: +el.dataset.c } : null;
-        }
-
-        function lineBetween(a, b) {
-          if (!a || !b) return [];
-          var cells = [], i;
-          if (a.r === b.r) {
-            var step = a.c <= b.c ? 1 : -1;
-            for (i = a.c; ; i += step) { cells.push({ r: a.r, c: i }); if (i === b.c) break; }
-          } else if (a.c === b.c) {
-            var step2 = a.r <= b.r ? 1 : -1;
-            for (i = a.r; ; i += step2) { cells.push({ r: i, c: a.c }); if (i === b.r) break; }
-          }
-          return cells; // diagonals return empty — words only go across or down
-        }
-
-        function paintSelection(cells) {
-          lineCells.forEach(function (p) { cellEls[p.r][p.c].classList.remove("sel"); });
-          lineCells = cells;
-          lineCells.forEach(function (p) { cellEls[p.r][p.c].classList.add("sel"); });
-        }
-
-        function clearSelection() {
-          paintSelection([]);
-          selecting = false; startCell = null;
-        }
-
-        function finishSelection() {
-          if (!selecting || !startCell) { clearSelection(); return; }
-          var cells = lineCells.slice();
-          selecting = false; startCell = null;
-          paintSelection([]);
-          if (cells.length < 2) return;
-
-          var letters = cells.map(function (p) { return cellEls[p.r][p.c].textContent; }).join("");
-          var reversed = letters.split("").reverse().join("");
-          for (var i = 0; i < puzzleWords.length; i++) {
-            var pw = puzzleWords[i];
-            if (pw.found) continue;
-            if (letters === pw.w || reversed === pw.w) { markFound(pw, cells); return; }
-          }
-          playMissSound();
-        }
-
-        function markFound(pw, cells) {
-          pw.found = true;
-          foundCount++;
-          playFound();
-          var color = "var(" + COLOR_VARS[puzzleWords.indexOf(pw) % COLOR_VARS.length] + ")";
-          cells.forEach(function (p, i) {
-            var el = cellEls[p.r][p.c];
-            el.style.background = color;
-            el.style.borderColor = color;
-            el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
-          });
-          var item = document.getElementById("word-" + pw.w);
-          if (item) item.classList.add("done");
-          updateProgress();
-          if (foundCount === puzzleWords.length) setTimeout(showWin, 450);
-        }
-
-        var lastSelLen = 0;
-        gridEl.addEventListener("pointerdown", function (ev) {
-          var cell = cellFromPoint(ev.clientX, ev.clientY);
-          if (!cell) return;
-          ev.preventDefault();
-          selecting = true; startCell = cell;
-          lastSelLen = 1;
-          playTick(1);
-          paintSelection([cell]);
-        });
-        document.addEventListener("pointermove", function (ev) {
-          if (!selecting || !startCell) return;
-          var cell = cellFromPoint(ev.clientX, ev.clientY);
-          if (!cell) return;
-          var line = lineBetween(startCell, cell);
-          paintSelection(line);
-          if (line.length > lastSelLen) playTick(line.length);
-          if (line.length) lastSelLen = line.length;
-        });
-        document.addEventListener("pointerup", finishSelection);
-        document.addEventListener("pointercancel", clearSelection);
-
-        // ---- Hint: wiggle the first letter of a word still hiding ----
-        document.getElementById("hintBtn").addEventListener("click", function () {
-          var hidden = puzzleWords.filter(function (pw) { return !pw.found; });
-          if (!hidden.length) return;
-          playHintSound();
-          var pw = hidden[rand(hidden.length)];
-          var first = pw.cells[0];
-          var el = cellEls[first.r][first.c];
-          el.classList.remove("hint"); void el.offsetWidth; el.classList.add("hint");
-          setTimeout(function () { el.classList.remove("hint"); }, 2900);
-        });
-
-        document.getElementById("newBtn").addEventListener("click", function () { playShuffleSound(); newPuzzle(); });
-        document.getElementById("againBtn").addEventListener("click", function () { playShuffleSound(); newPuzzle(); });
-
-        if (printBtn) {
-          printBtn.addEventListener("click", function () {
-            updatePrintSheet();
-            window.print();
-          });
-        }
-        window.addEventListener("beforeprint", updatePrintSheet);
-
-        // ---- Lesson dropdown ----
-        // A lesson's own suitable words: 2 letters or longer, no repeats.
-        function lessonOwnWords(lesson) {
-          var seen = {}, words = [];
-          lesson[2].split(/\s+/).forEach(function (w) {
-            var upper = w.toUpperCase();
-            if (upper.length < 2 || seen[upper]) return; // skip 1-letter words & repeats
-            seen[upper] = true;
-            words.push(upper);
-          });
-          return words;
-        }
-
-        // A lesson bank holds all of the lesson's own words, then — only if the
-        // lesson has fewer than WORD_COUNT (6) of its own — review words
-        // borrowed from neighbouring lessons (previous lessons first, then
-        // later ones) to fill the bank to 6, with no duplicates. Borrowed words
-        // are flagged review: true so the word list can label them. A lesson
-        // with 6 or more own words gets no review fillers; how many of its
-        // words land in one puzzle (up to MAX_LESSON_WORDS) is decided by
-        // puzzleTarget in setLessonMode.
-        function lessonBank(lesson) {
-          var idx = LESSONS.indexOf(lesson);
-          var seen = {}, bank = [];
-          function add(word, isReview) {
-            // Own words are never capped (a lesson with more than 6 keeps them
-            // all in the bank); borrowed words stop once the bank reaches 6.
-            if ((isReview && bank.length >= WORD_COUNT) || seen[word]) return;
-            seen[word] = true;
-            bank.push({ w: word, e: LESSON_ICONS[bank.length % LESSON_ICONS.length], review: isReview });
-          }
-          lessonOwnWords(lesson).forEach(function (w) { add(w, false); });
-          for (var p = idx - 1; p >= 0 && bank.length < WORD_COUNT; p--)
-            lessonOwnWords(LESSONS[p]).forEach(function (w) { add(w, true); });
-          for (var n = idx + 1; n < LESSONS.length && bank.length < WORD_COUNT; n++)
-            lessonOwnWords(LESSONS[n]).forEach(function (w) { add(w, true); });
-          return bank;
-        }
-
-        (function fillLessonSelect() {
-          var classOpt = document.createElement("option");
-          classOpt.value = "class";
-          classOpt.textContent = "Class Words";
-          lessonSelect.appendChild(classOpt);
-          LESSONS.forEach(function (lesson) {
-            var opt = document.createElement("option");
-            opt.value = lesson[0];
-            opt.textContent = lesson[1];
-            lessonSelect.appendChild(opt);
-          });
-        })();
-
-        function setClassMode() {
-          activeBank = BANK;
-          puzzleTarget = WORD_COUNT;
-          usingCustom = false;
-          currentMode = "class";
-          currentLesson = null;
-          lessonSelect.value = "class";
-          useClassBtn.hidden = true;
-          subEl.textContent = "Find the school words hiding in the letters.";
-        }
-
-        function setLessonMode(lesson) {
-          activeBank = lessonBank(lesson);
-          // 6-to-10 rule: a short lesson is filled to exactly 6 with review
-          // words (bank length 6); a lesson with 7–10 own words uses all of
-          // them; a lesson with more than 10 uses 10 of its own words, and
-          // buildPuzzle's shuffle rotates which 10 appear on New Puzzle.
-          puzzleTarget = Math.min(activeBank.length, MAX_LESSON_WORDS);
-          usingCustom = false;
-          currentMode = "lesson";
-          currentLesson = lesson;
-          lessonSelect.value = lesson[0];
-          useClassBtn.hidden = false;
-          subEl.textContent = "Find the words from " + lesson[1].split(" — ")[0] + " hiding in the letters.";
-        }
-
-        lessonSelect.addEventListener("change", function () {
-          var v = lessonSelect.value;
-          playShuffleSound();
-          showCustomError("");
-          if (v === "class") {
-            setClassMode();
-            customStatus.textContent = "Back to class words.";
-          } else {
-            for (var i = 0; i < LESSONS.length; i++) {
-              if (LESSONS[i][0] === v) { setLessonMode(LESSONS[i]); break; }
+        // Avoid accidental duplicate target words outside placed coordinates
+        for (const tw of targetWords) {
+          if (tw.length >= 3) {
+            const firstIdx = line.indexOf(tw);
+            if (firstIdx !== -1 && line.indexOf(tw, firstIdx + 1) !== -1) {
+              return true;
             }
-            customStatus.textContent = "";
           }
-          newPuzzle();
-        });
-
-        // ---- Custom words ----
-        function bankEmojiFor(word) {
-          for (var i = 0; i < BANK.length; i++) if (BANK[i].w === word) return BANK[i].e;
-          return null;
         }
+      }
+      return false;
+    }
 
-        function parseCustomWords(raw) {
-          var tokens = raw.split(/[\s,;]+/).filter(function (t) { return t.length > 0; });
-          var errors = [];
-          var seen = {};
-          var words = [];
-          tokens.forEach(function (token) {
-            var upper = token.toUpperCase();
-            if (/[^A-Z]/.test(upper)) {
-              errors.push("“" + token + "” — use letters A–Z only.");
-              return;
+    // =========================================================================
+    // RENDERING: GRID, CAPSULES, WORD BANK & HEADER
+    // =========================================================================
+    function formatDisplayLetter(upperChar) {
+      return state.letterCase === 'lower' ? upperChar.toLowerCase() : upperChar.toUpperCase();
+    }
+
+    function formatDisplayWord(upperWord) {
+      return state.letterCase === 'lower' ? upperWord.toLowerCase() : upperWord.toUpperCase();
+    }
+
+    function updateHeaderUI() {
+      const titleEl = document.getElementById('mainTitle');
+      const badgeEl = document.getElementById('activeThemeBadge');
+      const dirBadge = document.getElementById('directionHintBadge');
+      const subtitleEl = document.getElementById('instructionSubtitle');
+
+      if (state.themeKey === 'custom') {
+        const displayTitle = state.customTitle || 'My Custom Words';
+        titleEl.textContent = state.customTitle ? state.customTitle : 'Word Search Fun!';
+        badgeEl.textContent = `⭐ ${displayTitle}`;
+      } else {
+        titleEl.textContent = 'Word Search Fun!';
+        badgeEl.textContent = WORD_THEMES[state.themeKey].label;
+      }
+
+      if (state.difficulty === 'challenge') {
+        dirBadge.textContent = 'Directions: Across ➡️, Down ⬇️ & Diagonal ↘️';
+        subtitleEl.textContent = 'Find the words hiding across ➡️, down ⬇️, or diagonally ↘️!';
+      } else {
+        dirBadge.textContent = 'Directions: Across ➡️ & Down ⬇️';
+        subtitleEl.textContent = 'Find the words hiding in the letters! Drag across or tap the first & last letter.';
+      }
+
+      // Update difficulty buttons
+      ['easy', 'medium', 'challenge'].forEach(diff => {
+        const btn = document.getElementById(`diff-${diff}`);
+        if (diff === state.difficulty) {
+          btn.className = 'diff-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white text-sky-800 shadow-sm border border-sky-200';
+        } else {
+          btn.className = 'diff-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      // Update Case Toggle UI
+      document.getElementById('caseBadge').textContent = state.letterCase === 'upper' ? 'ABC' : 'abc';
+      document.getElementById('caseLabel').textContent = state.letterCase === 'upper' ? 'Uppercase' : 'lowercase';
+
+      // Update Sound Toggle UI
+      document.getElementById('soundIcon').textContent = state.soundOn ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = state.soundOn ? 'Sound On' : 'Sound Off';
+      document.getElementById('btnSoundToggle').setAttribute('aria-pressed', String(state.soundOn));
+    }
+
+    function renderGrid() {
+      const gridEl = document.getElementById('letterGrid');
+      const size = state.gridSize;
+
+      gridEl.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+      gridEl.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
+      gridEl.style.gap = size === 6 ? '6px' : size === 8 ? '4px' : '3px';
+
+      const fontSizeClass =
+        size === 6 ? 'text-2xl sm:text-3xl' :
+        size === 8 ? 'text-xl sm:text-2xl' :
+                     'text-base sm:text-xl';
+
+      gridEl.innerHTML = '';
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const cellDiv = document.createElement('div');
+          cellDiv.id = `cell-${r}-${c}`;
+          cellDiv.dataset.r = r;
+          cellDiv.dataset.c = c;
+          cellDiv.setAttribute('role', 'gridcell');
+          cellDiv.className = `grid-cell ${fontSizeClass} text-slate-800 bg-white/80 hover:bg-white shadow-sm border border-sky-100/80`;
+          cellDiv.textContent = formatDisplayLetter(state.grid[r][c]);
+          gridEl.appendChild(cellDiv);
+        }
+      }
+
+      refreshCellHighlights();
+    }
+
+    function refreshCellHighlights() {
+      const size = state.gridSize;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const el = document.getElementById(`cell-${r}-${c}`);
+          if (!el) continue;
+
+          el.classList.remove('anchor-selected', 'hint-cell-pulse');
+
+          if (state.tapAnchorCell && state.tapAnchorCell.r === r && state.tapAnchorCell.c === c) {
+            el.classList.add('anchor-selected');
+          }
+
+          // Step 2 Progressive Hint: pulse the first letter of the hint target word
+          if (state.hintStep === 2 && state.hintTargetWord) {
+            const firstCell = state.hintTargetWord.cells[0];
+            if (firstCell.r === r && firstCell.c === c) {
+              el.classList.add('hint-cell-pulse');
             }
-            if (upper.length < 2) { errors.push("“" + upper + "” is too short — words need at least 2 letters."); return; }
-            if (upper.length > SIZE) { errors.push("“" + upper + "” is too long — words can be at most 8 letters."); return; }
-            if (seen[upper]) return; // drop duplicates quietly
-            seen[upper] = true;
-            words.push(upper);
-          });
-          if (!tokens.length) errors.push("Type at least 3 words first — one word on each line.");
-          else if (!errors.length && words.length < 3) errors.push("Add at least 3 different words — you have " + words.length + ".");
-          if (words.length > 24) { words = words.slice(0, 24); }
-          return { words: words, errors: errors };
-        }
-
-        function showCustomError(msg) {
-          if (msg) { customError.textContent = msg; customError.hidden = false; }
-          else { customError.textContent = ""; customError.hidden = true; }
-        }
-
-        document.getElementById("useCustomBtn").addEventListener("click", function () {
-          var parsed = parseCustomWords(customInput.value);
-          if (parsed.errors.length) {
-            playErrorSound();
-            showCustomError(parsed.errors.join(" "));
-            customStatus.textContent = "";
-            customInput.focus();
-            return;
           }
-          playShuffleSound();
-          showCustomError("");
-          customBank = parsed.words.map(function (w, i) {
-            return { w: w, e: bankEmojiFor(w) || CUSTOM_ICONS[i % CUSTOM_ICONS.length] };
-          });
-          activeBank = customBank;
-          puzzleTarget = WORD_COUNT;
-          usingCustom = true;
-          currentMode = "custom";
-          currentLesson = null;
-          lessonSelect.value = "class";
-          useClassBtn.hidden = false;
-          subEl.textContent = "Find your own words hiding in the letters.";
-          customStatus.textContent = "Great — playing with your " + customBank.length + " word" + (customBank.length === 1 ? "" : "s") + "! Tap New Puzzle for a new mix.";
-          newPuzzle();
-          gridEl.scrollIntoView({ behavior: "smooth", block: "center" });
-        });
+        }
+      }
+    }
 
-        useClassBtn.addEventListener("click", function () {
-          playShuffleSound();
-          showCustomError("");
-          setClassMode();
-          customStatus.textContent = "Back to class words.";
-          newPuzzle();
-        });
+    /**
+     * Renders smooth continuous rounded pill capsules over the grid via SVG
+     * for (1) found words, (2) step-3 revealed hint word, and (3) active drag selection.
+     */
+    function renderCapsules() {
+      const svg = document.getElementById('capsuleSvg');
+      const wrapper = document.getElementById('gridWrapper');
+      if (!svg || !wrapper) return;
 
-        customInput.addEventListener("input", function () { showCustomError(""); });
+      const wrapRect = wrapper.getBoundingClientRect();
+      if (wrapRect.width === 0 || wrapRect.height === 0) return;
 
-        function showWin() {
-          playWin();
-          winEl.classList.add("show");
-          var glyphs = ["★", "⭐", "★", "🎉", "★", "⭐"];
-          for (var i = 0; i < 16; i++) {
-            var s = document.createElement("span");
-            s.className = "burst-star";
-            s.textContent = glyphs[rand(glyphs.length)];
-            s.style.left = "50%"; s.style.top = "38%";
-            s.style.fontSize = (16 + rand(22)) + "px";
-            var ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.4;
-            var dist = 110 + rand(130);
-            s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
-            s.style.setProperty("--dy", Math.sin(ang) * dist + "px");
-            winCard.appendChild(s);
-            (function (node) { setTimeout(function () { node.remove(); }, 1300); })(s);
-          }
-          document.getElementById("againBtn").focus();
+      svg.setAttribute('viewBox', `0 0 ${wrapRect.width} ${wrapRect.height}`);
+      svg.innerHTML = '';
+
+      const drawCapsuleForCells = (cells, fill, stroke, isDashed = false) => {
+        if (!cells || cells.length === 0) return;
+        const firstEl = document.getElementById(`cell-${cells[0].r}-${cells[0].c}`);
+        const lastEl = document.getElementById(`cell-${cells[cells.length - 1].r}-${cells[cells.length - 1].c}`);
+        if (!firstEl || !lastEl) return;
+
+        const r1 = firstEl.getBoundingClientRect();
+        const r2 = lastEl.getBoundingClientRect();
+
+        const x1 = (r1.left - wrapRect.left) + r1.width / 2;
+        const y1 = (r1.top - wrapRect.top) + r1.height / 2;
+        const x2 = (r2.left - wrapRect.left) + r2.width / 2;
+        const y2 = (r2.top - wrapRect.top) + r2.height / 2;
+
+        const thickness = Math.min(r1.width, r1.height) * 0.78;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+        line.setAttribute('stroke', fill);
+        line.setAttribute('stroke-width', thickness);
+        line.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(line);
+
+        // Crisp outer outline ring for high contrast
+        const outline = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        outline.setAttribute('x1', x1);
+        outline.setAttribute('y1', y1);
+        outline.setAttribute('x2', x2);
+        outline.setAttribute('y2', y2);
+        outline.setAttribute('stroke', stroke);
+        outline.setAttribute('stroke-width', thickness);
+        outline.setAttribute('stroke-linecap', 'round');
+        outline.setAttribute('fill', 'none');
+        outline.setAttribute('opacity', '0.35');
+        if (isDashed) {
+          outline.setAttribute('stroke-dasharray', '6 6');
+        }
+        svg.appendChild(outline);
+      };
+
+      // 1. Found words
+      state.placedWords.forEach(wObj => {
+        if (wObj.found) {
+          const palette = PASTEL_PALETTE[wObj.colorIdx];
+          drawCapsuleForCells(wObj.cells, palette.fill, palette.stroke, false);
+        }
+      });
+
+      // 2. Step 3 Hint full path highlight
+      if (state.hintStep === 3 && state.hintTargetWord && !state.hintTargetWord.found) {
+        drawCapsuleForCells(
+          state.hintTargetWord.cells,
+          'rgba(251, 191, 36, 0.55)',
+          '#d97706',
+          true
+        );
+      }
+
+      // 3. Active drag selection
+      if (state.currentSelection.length > 0) {
+        drawCapsuleForCells(
+          state.currentSelection,
+          'rgba(56, 189, 248, 0.50)',
+          '#0284c7',
+          false
+        );
+      }
+    }
+
+    function renderWordBank() {
+      const listEl = document.getElementById('wordBankList');
+      listEl.innerHTML = '';
+
+      state.placedWords.forEach((wObj, idx) => {
+        const palette = PASTEL_PALETTE[wObj.colorIdx];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `word-pill-${idx}`;
+        btn.onclick = () => handleWordBankClick(wObj, idx);
+
+        const isHintPulsing = state.hintStep >= 1 && state.hintTargetWord && state.hintTargetWord.word === wObj.word && !wObj.found;
+
+        if (wObj.found) {
+          btn.className = `${palette.bgClass} border-2 rounded-2xl px-4 py-3 font-display font-bold text-lg sm:text-xl flex items-center justify-between transition transform scale-[0.99]`;
+          btn.innerHTML = `
+            <span class="line-through opacity-85 tracking-wide">${formatDisplayWord(wObj.word)}</span>
+            <span class="text-base" aria-label="Found">✅</span>
+          `;
+        } else {
+          btn.className = `bg-slate-50 hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-300 text-slate-800 rounded-2xl px-4 py-3 font-display font-bold text-lg sm:text-xl flex items-center justify-between transition ${isHintPulsing ? 'hint-word-pulse bg-amber-50 border-amber-400' : ''}`;
+          btn.innerHTML = `
+            <span class="tracking-wide">${formatDisplayWord(wObj.word)}</span>
+            <span class="text-sm opacity-60" aria-hidden="true">🔊</span>
+          `;
         }
 
-        newPuzzle();
-      })();
-    </script>
-  </body>
+        listEl.appendChild(btn);
+      });
+    }
+
+    function updateProgressUI() {
+      const foundCount = state.placedWords.filter(w => w.found).length;
+      const totalCount = state.placedWords.length;
+      document.getElementById('progressBadge').textContent = `${foundCount} of ${totalCount} found`;
+    }
+
+    // =========================================================================
+    // DUAL INPUT SELECTION: SMOOTH DRAG + TAP-START / TAP-END
+    // =========================================================================
+    function getCellFromPoint(clientX, clientY) {
+      const gridEl = document.getElementById('letterGrid');
+      const rect = gridEl.getBoundingClientRect();
+      if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
+        return null;
+      }
+
+      const size = state.gridSize;
+      const col = Math.floor(((clientX - rect.left) / rect.width) * size);
+      const row = Math.floor(((clientY - rect.top) / rect.height) * size);
+
+      if (row >= 0 && row < size && col >= 0 && col < size) {
+        return { r: row, c: col };
+      }
+      return null;
+    }
+
+    /**
+     * Snaps any start->target vector cleanly to horizontal (→), vertical (↓),
+     * or diagonal (↘ in Challenge mode) so slight finger wobble doesn't break selection.
+     */
+    function computeSnappedLineCells(start, target) {
+      if (!start || !target) return [];
+      const dr = target.r - start.r;
+      const dc = target.c - start.c;
+
+      if (dr === 0 && dc === 0) {
+        return [{ r: start.r, c: start.c }];
+      }
+
+      const allowDiag = DIFFICULTY_CONFIG[state.difficulty].allowDiagonal;
+      let stepR = 0;
+      let stepC = 0;
+      let steps = 0;
+
+      if (!allowDiag) {
+        // Snap strictly to horizontal (right) or vertical (down)
+        if (Math.abs(dc) >= Math.abs(dr)) {
+          if (dc < 0) return [{ r: start.r, c: start.c }];
+          stepR = 0;
+          stepC = 1;
+          steps = dc;
+        } else {
+          if (dr < 0) return [{ r: start.r, c: start.c }];
+          stepR = 1;
+          stepC = 0;
+          steps = dr;
+        }
+      } else {
+        // Challenge mode: snap to closest among across (0,1), down (1,0), diagonal (1,1)
+        if (dr < 0 && dc < 0) return [{ r: start.r, c: start.c }];
+        const angle = Math.atan2(dr, dc) * (180 / Math.PI); // degrees
+        if (angle >= -22.5 && angle < 22.5 && dc > 0) {
+          stepR = 0; stepC = 1; steps = dc;
+        } else if (angle >= 22.5 && angle <= 67.5 && dr > 0 && dc > 0) {
+          stepR = 1; stepC = 1; steps = Math.max(dr, dc);
+        } else if (angle > 67.5 && angle <= 112.5 && dr > 0) {
+          stepR = 1; stepC = 0; steps = dr;
+        } else {
+          return [{ r: start.r, c: start.c }];
+        }
+      }
+
+      const cells = [];
+      for (let i = 0; i <= steps; i++) {
+        const nr = start.r + stepR * i;
+        const nc = start.c + stepC * i;
+        if (nr >= 0 && nr < state.gridSize && nc >= 0 && nc < state.gridSize) {
+          cells.push({ r: nr, c: nc });
+        }
+      }
+      return cells;
+    }
+
+    function setupGridPointerEvents() {
+      const wrapper = document.getElementById('gridWrapper');
+
+      wrapper.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        const cell = getCellFromPoint(e.clientX, e.clientY);
+        if (!cell) return;
+
+        wrapper.setPointerCapture(e.pointerId);
+        state.isDragging = true;
+        state.dragStartCell = cell;
+        state.pointerMoved = false;
+        state.currentSelection = [cell];
+        sfxSelectStep(0);
+        renderCapsules();
+      });
+
+      wrapper.addEventListener('pointermove', (e) => {
+        if (!state.isDragging || !state.dragStartCell) return;
+        const cell = getCellFromPoint(e.clientX, e.clientY);
+        if (!cell) return;
+
+        if (cell.r !== state.dragStartCell.r || cell.c !== state.dragStartCell.c) {
+          state.pointerMoved = true;
+        }
+
+        const snapped = computeSnappedLineCells(state.dragStartCell, cell);
+        if (snapped.length !== state.currentSelection.length) {
+          sfxSelectStep(snapped.length - 1);
+        }
+        state.currentSelection = snapped;
+        renderCapsules();
+      });
+
+      const finishPointerAction = (e) => {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+
+        const endCell = getCellFromPoint(e.clientX, e.clientY) || state.dragStartCell;
+
+        if (state.pointerMoved && state.currentSelection.length >= 2) {
+          // Completed a drag gesture
+          state.tapAnchorCell = null;
+          document.getElementById('tapModeIndicator').classList.add('hidden');
+          evaluateSelectedCells(state.currentSelection);
+        } else if (endCell) {
+          // Single tap: support Tap-Start -> Tap-End accessibility mode
+          handleSingleCellTap(endCell);
+        }
+
+        state.dragStartCell = null;
+        state.currentSelection = [];
+        refreshCellHighlights();
+        renderCapsules();
+      };
+
+      wrapper.addEventListener('pointerup', finishPointerAction);
+      wrapper.addEventListener('pointercancel', finishPointerAction);
+    }
+
+    function handleSingleCellTap(cell) {
+      const indicator = document.getElementById('tapModeIndicator');
+
+      if (!state.tapAnchorCell) {
+        // Set first letter anchor
+        state.tapAnchorCell = cell;
+        indicator.classList.remove('hidden');
+        return;
+      }
+
+      // Tapping the same cell deselects it
+      if (state.tapAnchorCell.r === cell.r && state.tapAnchorCell.c === cell.c) {
+        state.tapAnchorCell = null;
+        indicator.classList.add('hidden');
+        return;
+      }
+
+      // Check if second tap forms a valid straight line from the anchor
+      const lineCells = computeSnappedLineCells(state.tapAnchorCell, cell);
+      const lastInLine = lineCells[lineCells.length - 1];
+
+      if (lineCells.length >= 2 && lastInLine.r === cell.r && lastInLine.c === cell.c) {
+        const matched = evaluateSelectedCells(lineCells);
+        state.tapAnchorCell = null;
+        indicator.classList.add('hidden');
+        if (!matched) {
+          // Briefly show feedback capsule so student sees what they tapped
+          state.currentSelection = lineCells;
+          renderCapsules();
+          setTimeout(() => {
+            state.currentSelection = [];
+            renderCapsules();
+          }, 320);
+        }
+      } else {
+        // Move anchor to the newly tapped cell
+        state.tapAnchorCell = cell;
+        indicator.classList.remove('hidden');
+      }
+    }
+
+    function evaluateSelectedCells(cells) {
+      if (!cells || cells.length < 2) return false;
+      const selectedWord = cells.map(pt => state.grid[pt.r][pt.c]).join('');
+
+      const matchObj = state.placedWords.find(wObj => {
+        if (wObj.found) return false;
+        if (wObj.word !== selectedWord) return false;
+        // Verify exact coordinate match or identical letter sequence
+        return true;
+      });
+
+      if (matchObj) {
+        // Snap capsule to the exact found cells (or user's matching cells)
+        matchObj.cells = cells;
+        matchObj.found = true;
+
+        // Clear progressive hint if this was the hinted word
+        if (state.hintTargetWord && state.hintTargetWord.word === matchObj.word) {
+          resetHintState();
+        }
+
+        sfxWordFound();
+        speakText(matchObj.word, 0.95);
+        renderWordBank();
+        updateProgressUI();
+        refreshCellHighlights();
+        renderCapsules();
+
+        // Check puzzle completion
+        if (state.placedWords.every(w => w.found)) {
+          setTimeout(triggerCelebration, 450);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // PROGRESSIVE 3-STEP HINT SYSTEM
+    // =========================================================================
+    function resetHintState() {
+      state.hintTargetWord = null;
+      state.hintStep = 0;
+      document.getElementById('hintBtnLabel').textContent = 'Hint';
+      document.getElementById('hintFeedbackBox').classList.add('hidden');
+    }
+
+    function triggerProgressiveHint() {
+      const unfound = state.placedWords.filter(w => !w.found);
+      if (unfound.length === 0) return;
+
+      // Pick or keep current unfound hint target
+      if (!state.hintTargetWord || state.hintTargetWord.found) {
+        state.hintTargetWord = unfound[0];
+        state.hintStep = 0;
+      }
+
+      state.hintStep = Math.min(state.hintStep + 1, 3);
+      sfxHint();
+
+      const displayW = formatDisplayWord(state.hintTargetWord.word);
+      const box = document.getElementById('hintFeedbackBox');
+      const textEl = document.getElementById('hintFeedbackText');
+      const btnLabel = document.getElementById('hintBtnLabel');
+
+      box.classList.remove('hidden');
+
+      if (state.hintStep === 1) {
+        textEl.textContent = `Step 1: Look for the word "${displayW}". Tap Hint again to see its first letter!`;
+        btnLabel.textContent = 'Hint (2/3)';
+        speakText(`Find ${state.hintTargetWord.word}`, 0.9);
+      } else if (state.hintStep === 2) {
+        const firstLetter = formatDisplayLetter(state.hintTargetWord.word[0]);
+        textEl.textContent = `Step 2: "${displayW}" starts with the glowing "${firstLetter}" on the grid!`;
+        btnLabel.textContent = 'Hint (3/3)';
+        speakText(`Starts with ${firstLetter}`, 0.9);
+      } else {
+        textEl.textContent = `Step 3: Here is "${displayW}"! Drag or tap across the highlighted letters.`;
+        btnLabel.textContent = 'Hint Shown';
+      }
+
+      renderWordBank();
+      refreshCellHighlights();
+      renderCapsules();
+    }
+
+    // =========================================================================
+    // CONTROLS: SOUND, CASE, THEME, DIFFICULTY, MODALS & CELEBRATION
+    // =========================================================================
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      updateHeaderUI();
+      if (state.soundOn) {
+        playTone(659.25, 0.12, 'sine', 0.14, 0);
+        showToast('🔊 Sound & Read-Aloud On');
+      } else {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        showToast('🔇 Sound Off');
+      }
+    }
+
+    function toggleLetterCase() {
+      state.letterCase = state.letterCase === 'upper' ? 'lower' : 'upper';
+      updateHeaderUI();
+      // Update grid letters in place without resetting progress!
+      for (let r = 0; r < state.gridSize; r++) {
+        for (let c = 0; c < state.gridSize; c++) {
+          const el = document.getElementById(`cell-${r}-${c}`);
+          if (el) el.textContent = formatDisplayLetter(state.grid[r][c]);
+        }
+      }
+      renderWordBank();
+      if (state.hintStep > 0) {
+        // Refresh hint text casing
+        state.hintStep--;
+        triggerProgressiveHint();
+      }
+    }
+
+    function handleThemeChange(newTheme) {
+      if (newTheme === 'custom' && state.customWords.length < 3) {
+        openCustomModal();
+        return;
+      }
+      state.themeKey = newTheme;
+      generateNewPuzzle(false);
+    }
+
+    function setDifficulty(newDiff) {
+      if (state.difficulty === newDiff) return;
+      state.difficulty = newDiff;
+      document.getElementById('customWordCountHint').textContent =
+        `Uses up to ${DIFFICULTY_CONFIG[newDiff].wordCount} words in ${DIFFICULTY_CONFIG[newDiff].label.split(' ')[0]}`;
+      generateNewPuzzle(false);
+    }
+
+    function syncThemeDropdown() {
+      const select = document.getElementById('themeSelect');
+      const customOpt = document.getElementById('customThemeOption');
+      if (state.customWords.length >= 3) {
+        customOpt.hidden = false;
+        customOpt.textContent = state.customTitle ? `⭐ ${state.customTitle}` : '⭐ Custom Word List';
+      } else {
+        customOpt.hidden = true;
+      }
+      select.value = state.themeKey;
+    }
+
+    // Custom Words Modal
+    function openCustomModal() {
+      const modal = document.getElementById('customModal');
+      const textarea = document.getElementById('customWordsTextarea');
+      const titleInput = document.getElementById('customTitleInput');
+      const errEl = document.getElementById('customErrorMsg');
+
+      errEl.classList.add('hidden');
+      titleInput.value = state.customTitle || '';
+
+      if (state.customWords.length >= 3) {
+        textarea.value = state.customWords.join('\n');
+      } else {
+        textarea.value = state.placedWords.map(w => w.word).join('\n');
+      }
+
+      document.getElementById('customWordCountHint').textContent =
+        `Uses up to ${DIFFICULTY_CONFIG[state.difficulty].wordCount} words in ${DIFFICULTY_CONFIG[state.difficulty].label.split(' ')[0]}`;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCustomModal() {
+      const modal = document.getElementById('customModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      syncThemeDropdown();
+    }
+
+    function applyCustomWords() {
+      const rawText = document.getElementById('customWordsTextarea').value;
+      const titleVal = document.getElementById('customTitleInput').value.trim();
+      const errEl = document.getElementById('customErrorMsg');
+
+      const parsed = sanitizeWordList(rawText.split(/[\n,]+/));
+      if (parsed.length < 3) {
+        errEl.textContent = 'Please enter at least 3 valid words (2–8 letters each, letters A–Z only).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      state.customWords = parsed;
+      state.customTitle = titleVal;
+      state.themeKey = 'custom';
+      syncThemeDropdown();
+      closeCustomModal();
+      generateNewPuzzle(false);
+      showToast('✨ Custom word puzzle created!');
+    }
+
+    function resetToClassWords() {
+      state.customWords = [];
+      state.customTitle = '';
+      state.themeKey = 'school';
+      syncThemeDropdown();
+      closeCustomModal();
+      generateNewPuzzle(false);
+      showToast('↺ Reset to School Words');
+    }
+
+    // Celebration & Confetti
+    function triggerCelebration() {
+      sfxPuzzleComplete();
+      speakText('Great job! You found all the words!', 0.95);
+
+      const total = state.placedWords.length;
+      document.getElementById('celebSubtitle').textContent = `You found all ${total} words!`;
+
+      const modal = document.getElementById('celebrationModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      launchConfetti();
+    }
+
+    function closeCelebrationModal() {
+      const modal = document.getElementById('celebrationModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function playAgainFromCelebration() {
+      closeCelebrationModal();
+      generateNewPuzzle(false);
+    }
+
+    function nextThemeFromCelebration() {
+      closeCelebrationModal();
+      const currentIdx = THEME_ORDER.indexOf(state.themeKey);
+      const nextIdx = (currentIdx + 1) % THEME_ORDER.length;
+      state.themeKey = THEME_ORDER[nextIdx];
+      syncThemeDropdown();
+      generateNewPuzzle(false);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#facc15', '#38bdf8', '#4ade80', '#f472b6', '#a78bfa', '#fb923c'];
+      const particles = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 8 + Math.random() * 8,
+        h: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2 + Math.random() * 4,
+        vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * 360,
+        vRot: -6 + Math.random() * 12
+      }));
+
+      let frames = 0;
+      function animateConfetti() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        if (frames < 140) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+
+    // =========================================================================
+    // PRINTABLE WORKSHEET BUILDER (@media print)
+    // =========================================================================
+    function printWorksheet() {
+      const printTitleEl = document.getElementById('printTitle');
+      const printDiffEl = document.getElementById('printDifficultyTag');
+      const printInstEl = document.getElementById('printInstructions');
+      const printTable = document.getElementById('printGridTable');
+      const printBank = document.getElementById('printWordBankGrid');
+
+      const themeTitle = state.themeKey === 'custom'
+        ? (state.customTitle || 'Custom Word Search')
+        : `Word Search Fun! — ${WORD_THEMES[state.themeKey].label}`;
+
+      printTitleEl.textContent = themeTitle;
+      printDiffEl.textContent = DIFFICULTY_CONFIG[state.difficulty].label;
+      printInstEl.textContent = state.difficulty === 'challenge'
+        ? 'Circle each word from the Word Bank hiding across (→), down (↓), or diagonally (↘)!'
+        : 'Circle each word from the Word Bank hiding across (→) or down (↓) in the puzzle!';
+
+      // Build clean bordered table cells
+      const size = state.gridSize;
+      const cellPx = size === 6 ? 56 : size === 8 ? 46 : 38;
+      const fontPx = size === 6 ? 26 : size === 8 ? 22 : 18;
+
+      printTable.innerHTML = '';
+      for (let r = 0; r < size; r++) {
+        const tr = document.createElement('tr');
+        for (let c = 0; c < size; c++) {
+          const td = document.createElement('td');
+          td.style.width = `${cellPx}px`;
+          td.style.height = `${cellPx}px`;
+          td.style.fontSize = `${fontPx}px`;
+          td.textContent = formatDisplayLetter(state.grid[r][c]);
+          tr.appendChild(td);
+        }
+        printTable.appendChild(tr);
+      }
+
+      // Build Word Bank with check-off boxes
+      printBank.innerHTML = '';
+      state.placedWords.forEach(wObj => {
+        const div = document.createElement('div');
+        div.innerHTML = `<span class="print-checkbox"></span><span>${formatDisplayWord(wObj.word)}</span>`;
+        printBank.appendChild(div);
+      });
+
+      window.print();
+    }
+
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      const textEl = document.getElementById('toastText');
+      textEl.textContent = msg;
+
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      renderCapsules();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStateFromURL();
+      syncThemeDropdown();
+      setupGridPointerEvents();
+      generateNewPuzzle(false);
+    });
+  </script>
+</body>
 </html>
